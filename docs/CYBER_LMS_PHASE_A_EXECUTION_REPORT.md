@@ -1,74 +1,72 @@
 # CYBER LMS Phase A Execution Report
 
-**Project:** CYBER LMS — CyberSecurity Learning Management System  
-**Execution date:** 2026-12-29  
-**GitHub repository:** https://github.com/jemsi-442/cyber-lms  
-**Visibility:** Public  
-**Description:** CyberSecurity Learning Management System
+**Organization:** Ninja Society
+**Product:** CYBER LMS — CyberSecurity Learning Management System
+**Official website:** ninjasociety.site
+**GitHub:** https://github.com/jemsi-442/cyber-lms
+**Visibility:** Public
 
-## Executive result
+## Publication status
 
-The independent CYBER LMS snapshot was published to GitHub. The initial commit is `db9e40c8850139a858f5b3122607fb48cf873ce1` with message `chore: initialize CYBER LMS repository`. The root README and two transformed CYBER LMS PDFs are included.
+The CYBER LMS repository was already created and published before the Ninja Society branding update. Its initial commit remains:
 
-The original outer and nested AFAQ repositories remain intact in the project checkout. Their histories and repository state were preserved separately before publication. The public candidate was built from the outer committed tree, the updated README and the transformed PDF documents. Other untracked local audit documents and local environment files were not added to the public snapshot.
+- `db9e40c8850139a858f5b3122607fb48cf873ce1` — `chore: initialize CYBER LMS repository`
 
-## Product documentation
+The initial snapshot was followed by the publication report commit `7b2c5d15a9313c0d09534281b85bb10a96bc46be`. This branding update was committed and pushed as:
 
-The root README now identifies the product as **CYBER LMS — CyberSecurity Learning Management System**. It describes the intended multi-college model and clearly distinguishes current school-oriented source foundations from planned college and cybersecurity workflows. It does not claim completed tenant isolation, production readiness or delivered cybersecurity labs.
+- `54ac2c5` — `chore: apply Ninja Society branding to CYBER LMS`
 
-The former pitch deck and event proposal were replaced in the public candidate by:
+The existing public repository was updated. Its history was not reset or rewritten, and no original AFAQ repository was pushed.
 
-- `frontend/assets/CYBER-LMS-Product-Overview.pdf` — 10 pages.
-- `frontend/assets/CYBER-LMS-Collaboration-Brief.pdf` — 8 pages.
+## Organization, product and README
 
-The replacements remove former organization, event, sponsor, banking, personal contact and agency content. The collaboration brief uses the official GitHub repository as the project contact channel. It introduces no unverified client, partner, award, financial, performance or certification claims.
+The root README states that Ninja Society presents CYBER LMS and distinguishes the organization from the product. It links to the supplied Ninja Society logo through a repository-relative asset path and identifies `ninjasociety.site` as the official website.
 
-Both PDFs were rendered page by page and visually reviewed. Extracted-text validation confirmed all 18 pages contain text, the CYBER LMS identity is present, and former MIF/AFAQ names, email addresses and phone numbers are absent from both replacements. PDF metadata titles and authors identify CYBER LMS.
+The README was submitted to GitHub's Markdown renderer; the product identity and logo link rendered successfully.
 
-The original PDFs remain unchanged in the source checkout and their original repository history remains in the preserved outer bundle.
+## Transformed documents
 
-## Preservation
+The candidate now contains:
 
-The owner-approved local backup directory is `/home/jaykali/backups/cyber-lms-phase-a`, with mode `0700`. Per the latest owner instruction, these preservation artifacts are not encrypted. No GPG or Pinentry operation was used.
+- `frontend/assets/CYBER-LMS-Product-Overview.pdf` — 12 pages.
+- `frontend/assets/CYBER-LMS-Project-Proposal.pdf` — 12 pages.
+- `frontend/assets/Ninja Society (NS) logo.webp` — the supplied official asset.
 
-The backup directory contains separate outer and backend Git bundles, copies of both original Git metadata directories, saved branch/ref/remote evidence, staged and unstaged patches, status snapshots, NUL-delimited untracked path inventories and untracked-file SHA-256 manifests.
+Both PDFs were rewritten for Ninja Society and CYBER LMS. Their content covers product direction, current source foundations, planned college and cybersecurity workflows, architecture, user roles, security, delivery and quality requirements. Implemented and planned capabilities are distinguished. No customers, partnerships, awards, financial projections, performance metrics, certifications or production deployment are claimed.
 
-Verification completed:
+Both documents use the official website as their contact reference. The source PDFs' former organization, event, agency, sponsor, bank and personal contact content was removed from the transformed documents. The prior collaboration brief was replaced by a project proposal.
 
-- Both Git bundles passed `git bundle verify`.
-- Both bundles were cloned into a restricted RAM-backed verification directory and passed `git fsck`.
-- Both metadata copies passed `git fsck`; refs matched the source evidence.
-- Saved outer and backend worktree status snapshots matched the original checkout.
-- SHA-256 checks matched all 11 outer and 279 backend untracked files.
-- Original outer HEAD remains `290527f0bfd1ebb5edf61eb637b4d45e07c4daab`; original backend HEAD remains `169cce6ef727dc39f25747968fbfffaf8d11df2b`.
-- The original `backend/.env` was not opened, displayed, hashed or copied. It is absent from the publication candidate.
+Validation results:
 
-The source checkout and both source `.git` directories remain present. Its AFAQ remotes were not changed. The new candidate has one remote: the CYBER LMS HTTPS origin.
+- All 24 pages were rendered and visually reviewed; layout and text were readable.
+- Text extraction found all pages populated and no former MIF/AFAQ identity, old organization contact detail, email address or phone number in either PDF.
+- PDF titles and authors identify CYBER LMS and Ninja Society.
+- The logo's source and candidate files have identical SHA-256 content and identical 1536 by 1024 dimensions. The asset itself was not altered.
+
+The original PDF blobs remain recoverable from the preserved outer Git history bundle. At the time of this branding update, the source checkout showed local deletions for the two original PDFs and other frontend assets; those local changes were left untouched.
+
+## Repository and preservation
+
+The independent CYBER publication checkout is `/tmp/cyber-lms-publication`. It has one root Git repository, one HTTPS `origin` pointing to `https://github.com/jemsi-442/cyber-lms.git`, and no nested backend Git directory. `backend/` is tracked as ordinary files with no gitlink.
+
+The original outer and nested AFAQ repositories remain in the project checkout. Their local work and Git metadata were not removed. Their separate bundles and metadata copies are in the owner-approved `/home/jaykali/backups/cyber-lms-phase-a` directory, which is mode `0700`. The owner directed that these local preservation artifacts remain unencrypted.
+
+Both bundles passed `git bundle verify`; bundle restores and Git object checks passed. Saved refs and status matched, and untracked file manifests matched their SHA-256 checks. The outer and nested original HEADs remain `290527f0bfd1ebb5edf61eb637b4d45e07c4daab` and `169cce6ef727dc39f25747968fbfffaf8d11df2b`, respectively. The original histories were not merged.
 
 ## Public security review
 
-GitHub CLI authentication was verified as the active `jemsi-442` account with the `repo` scope. A repository-existence check returned not found before creation.
+The owner confirmed that the seeded development defaults in `backend/scripts/seed-admin.ts`, `backend/DEVELOPMENT.md` and `.github/workflows/ci.yml` are ordinary development/CI credentials. They were retained. Static checks confirmed that the CI provider mode is mocked and its provider API key assignment is empty.
 
-The owner reviewed the development/CI credential findings in `backend/scripts/seed-admin.ts`, `backend/DEVELOPMENT.md` and `.github/workflows/ci.yml` and confirmed these are ordinary development/CI values. Static review confirmed the seed script consumes environment configuration, the CI workflow enables provider mock mode, and its provider API key assignment is empty. These files were retained.
+The candidate scan found no private-key markers, common cloud/provider token patterns, JWT-shaped values, real environment files, database dumps or logs. The transformed PDFs contain no email addresses or phone numbers. The repository retains synthetic test addresses and third-party license attribution details where used by tests or notices. No private customer or learner records were identified by the publication review. `backend/.env` was not opened, printed, hashed or copied into the candidate.
 
-The staged snapshot was checked for private-key markers, common cloud/provider tokens and JWT-shaped values; no matches were found. Filename checks found no real environment files, private-key files, database dumps or logs. The two transformed PDFs contain no email addresses or phone numbers. Synthetic test addresses and third-party font-license attribution details remain where they serve tests or license notices. No actual private customer or learner records were identified in the publication scan.
+## GitHub verification
 
-## Repository separation and publication
+The authenticated account was `jemsi-442`, active, with the `repo` scope and HTTPS Git operations. GitHub reports the repository as public, with description `CyberSecurity Learning Management System` and default branch `main`.
 
-The public candidate was initialized as a fresh `main` repository from the outer baseline. `backend/` is tracked as ordinary files: there is no nested `.git` directory and no gitlink in the candidate. The candidate contains no AFAQ remote.
+The branding commit was pushed without force. Local `main` tracks `origin/main`. Final local/remote commit consistency and clean candidate status were checked after publication.
 
-The staged snapshot contained 955 files and matched the outer committed path set after the README update and the two PDF replacements. The staged path comparison found no missing or unexpected paths. The specified initial commit was created:
+## Remaining limitations
 
-- **Commit:** `db9e40c8850139a858f5b3122607fb48cf873ce1`
-- **Message:** `chore: initialize CYBER LMS repository`
+The repository still includes AFAQ-derived school-oriented source modules and documentation. The README and PDFs state that these are source foundations and that the college-only model and cybersecurity-specific workflows are planned. Product, licensing and domain-conversion work remains.
 
-GitHub reports `jemsi-442/cyber-lms` as public, with the specified description and default branch `main`. The remote URL is `https://github.com/jemsi-442/cyber-lms.git`. The push completed without force; local `main` tracks `origin/main`. The remote branch commit ID matched the local initial commit. GitHub's Markdown rendering endpoint accepted the README.
-
-## Final status and limitations
-
-At the first-push verification point, the candidate working tree was clean and `main` matched `origin/main`. This report is added as a follow-up documentation commit after the initial snapshot.
-
-The original project checkout remains on its AFAQ `main` branch and was not separated in place. Its pre-existing modified and untracked local work remains there. This avoids moving or deleting that work; the independent CYBER publication checkout is `/tmp/cyber-lms-publication` in the current environment.
-
-The repository still contains AFAQ-derived source modules and documentation outside the two transformed PDFs. They are disclosed in the README and remain subject to the planned product, licensing and domain-conversion reviews. No application functionality, database schema, migration or production infrastructure was changed. No application test suite or database operation was run. The PDF page-render and text-integrity checks described above were completed.
-
+No application functionality, database schema, migration or production infrastructure was changed. No application test suite, database operation or deployment was run. Verification covered repository state, public security patterns, README Markdown rendering, and all pages of the transformed PDFs.
