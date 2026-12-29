@@ -35,7 +35,7 @@ const timestamp = (date: Date) => new Intl.DateTimeFormat('en-GB', {
 export function auditReportPdf(events: AuditEvent[], generatedAt: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: 'A4', margin: 36, bufferPages: true,
-      info: { Title: 'Security audit report', Author: 'Afaq' } });
+      info: { Title: 'Security audit report', Author: 'Ninja Society' } });
     const chunks: Buffer[] = [];
     doc.on('data', chunk => chunks.push(chunk));
     doc.on('error', reject);
@@ -151,7 +151,7 @@ export function auditReportPdf(events: AuditEvent[], generatedAt: string): Promi
     for (let i = 0; i < pages.count; i++) {
       doc.switchToPage(i);
       doc.moveTo(36, 783).lineTo(doc.page.width - 36, 783).strokeColor('#DDE3E8').stroke();
-      text('Afaq / Read-only audit history', 36, 795, 330, false, 8, '#63758A');
+      text('CYBER LMS / Read-only audit history', 36, 795, 330, false, 8, '#63758A');
       text(`Page ${i + 1} of ${pages.count}`, doc.page.width - 116, 795, 80, false, 8, '#63758A');
     }
     doc.end();

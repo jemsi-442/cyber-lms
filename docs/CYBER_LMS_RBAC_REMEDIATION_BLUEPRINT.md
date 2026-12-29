@@ -1,4 +1,4 @@
-# AFAQ RBAC Remediation Blueprint
+# Ninja Society RBAC Remediation Blueprint
 
 Last updated: `2026-12-21`
 
@@ -71,11 +71,11 @@ recommendation and has not been implemented.
 
 ### Confirmed decisions
 
-- Every institution using AFAQ LMS has a separate `Organization` tenant. One
+- Every institution using CYBER LMS has a separate `Organization` tenant. One
   Organization represents exactly one institution and exactly one type:
   `SCHOOL`, `MADRASA` or `COLLEGE`.
 - Independent institutions must not share an Organization or mix institution
-  types. AFAQ is the LMS provider and platform governance owner, not an
+  types. Ninja Society is the LMS provider and platform governance owner, not an
   institution tenant.
 - Existing `Organization -> Branch` is the hierarchy starting point. Branches,
   campuses or units belong to their Organization where required; not every
@@ -108,7 +108,7 @@ branch count or nullable user branch. See
 `backend/src/modules/platform/platform.service.ts:65-76`.
 
 The platform account model is separate from tenant `User`, consistent with
-AFAQ being the provider rather than a tenant institution. Existing tenant
+Ninja Society being the provider rather than a tenant institution. Existing tenant
 records already reference `orgId`; this supports one-Organization-per-tenant
 isolation as a starting point, but does not prove that current organizations
 have the correct future institution type.
@@ -149,8 +149,8 @@ have the correct future institution type.
 | `ACCOUNTANT` | Finance for assigned school branch(es) | Finance only for explicitly approved madrasa assignment | Finance only for explicitly approved college assignment | No self-assignment; no null-branch implied global access |
 | `PARENT` | Own verified linked children | Own verified linked children | Own verified linked children | Organization plus guardian-child relationship |
 | `LEARNER` | Own student/learning identity | Own student/learning identity | Own student/learning identity | Organization plus owned student record, or explicitly approved independent learner ownership |
-| `SUPER_ADMIN` | AFAQ educational/institutional platform governance | Same | Same | Platform scope; explicit permissions, not tenant impersonation by default |
-| `IT_SECURITY` | AFAQ technical/security governance | Same | Same | Platform technical scope; no assumed educational/finance authority |
+| `SUPER_ADMIN` | Ninja Society educational/institutional platform governance | Same | Same | Platform scope; explicit permissions, not tenant impersonation by default |
+| `IT_SECURITY` | Ninja Society technical/security governance | Same | Same | Platform technical scope; no assumed educational/finance authority |
 
 This records confirmed responsibility boundaries, not a grant for every listed
 workflow. Existing modules must be checked before declaring an institution-role

@@ -4,10 +4,10 @@ import 'package:mif_app/src/home_page.dart';
 import 'package:mif_app/src/home_story_sections.dart';
 
 const _featureTitles = [
-  "Qur'an Tracking",
-  'Student Management',
-  'Progress Reports',
-  'Community Support',
+  'Learning foundations',
+  'Platform administration',
+  'College and campus scope',
+  'Cybersecurity practice',
 ];
 
 Widget _featuresAtWidth(double width) => MaterialApp(
@@ -104,13 +104,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<Text>(find.text('Rooted in values.\nReady for tomorrow.'))
+          .widget<Text>(
+            find.text('A platform for\ncollege cybersecurity\nlearning.'),
+          )
           .style!
           .fontSize,
       48,
     );
     expect(
-      tester.widget<Text>(find.text('Faith & understanding')).style!.fontSize,
+      tester.widget<Text>(find.text('College architecture')).style!.fontSize,
       22,
     );
     final join = find.byKey(const ValueKey('home-about-join'));
@@ -120,11 +122,11 @@ void main() {
     await tester.tap(join);
     expect(destinations, ['/register']);
     for (final label in [
-      'Our story',
-      'Learning in practice',
-      'Our team',
-      'For Schools',
-      'Partners',
+      'Product direction',
+      'Implementation status',
+      'Organization',
+      'For Colleges',
+      'Project information',
       'FAQs',
     ]) {
       expect(find.byKey(ValueKey('home-shortcut-$label')), findsNothing);
@@ -253,7 +255,7 @@ void main() {
       expect(nav('Home').properties.selected, isFalse);
       final teamHeadings = tester.widgetList<Semantics>(
         find.ancestor(
-          of: find.text('The people behind Afaq.'),
+          of: find.text('Ninja Society'),
           matching: find.byType(Semantics),
         ),
       );
@@ -384,7 +386,7 @@ void main() {
     expect(
       tester
           .widget<CheckedPopupMenuItem<String>>(
-            find.widgetWithText(CheckedPopupMenuItem<String>, 'Our team'),
+            find.widgetWithText(CheckedPopupMenuItem<String>, 'Organization'),
           )
           .checked,
       isTrue,
@@ -411,7 +413,7 @@ void main() {
     await tester.pumpAndSettle();
     final item = find.widgetWithText(
       CheckedPopupMenuItem<String>,
-      'For Schools',
+      'For Colleges',
     );
     expect(tester.widget<CheckedPopupMenuItem<String>>(item).checked, isTrue);
     final home = find.widgetWithText(CheckedPopupMenuItem<String>, 'Home');
@@ -483,50 +485,52 @@ void main() {
       );
       expect(
         (photo.image as AssetImage).assetName,
-        'assets/home/shared-learning.jpg',
+        'assets/Ninja Society (NS) logo.webp',
       );
       expect(photo.fit, BoxFit.contain);
-      expect(find.text('OUR STORY'), findsOneWidget);
-      expect(find.text('PARTNER WITH AFAQ'), findsOneWidget);
+      expect(find.text('PRODUCT DIRECTION'), findsOneWidget);
+      expect(find.text('PROJECT INFORMATION'), findsOneWidget);
       if (width >= 1150) {
-        await tester.tap(find.text('For Schools').first);
+        await tester.tap(find.text('For Colleges').first);
         await tester.pumpAndSettle();
-        final schoolTop = tester
-            .getTopLeft(find.text('FOR SCHOOLS & MADRASAS'))
-            .dy;
+        final schoolTop = tester.getTopLeft(find.text('FOR COLLEGES')).dy;
         expect(schoolTop, greaterThanOrEqualTo(0));
         expect(schoolTop, lessThan(400));
         await tester.tap(find.byTooltip('More homepage sections'));
         await tester.pumpAndSettle();
         await tester.tap(
-          find.widgetWithText(CheckedPopupMenuItem<String>, 'Partners'),
+          find.widgetWithText(
+            CheckedPopupMenuItem<String>,
+            'Project information',
+          ),
         );
         await tester.pumpAndSettle();
         expect(
-          tester.getTopLeft(find.text('PARTNER WITH AFAQ')).dy,
+          tester.getTopLeft(find.text('PROJECT INFORMATION')).dy,
           inInclusiveRange(0, 400),
         );
       }
-      await tester.ensureVisible(find.text('Discuss your madrasa'));
+      await tester.ensureVisible(find.text('View the project on GitHub'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Discuss your madrasa'));
-      expect(routes, ['/contact']);
-      await tester.ensureVisible(find.text('What is Afaq?'));
-      await tester.tap(find.text('What is Afaq?'));
+      expect(find.text('View the project on GitHub'), findsOneWidget);
+      await tester.ensureVisible(find.text('What is CYBER LMS?'));
+      await tester.tap(find.text('What is CYBER LMS?'));
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('The digital platform supports this wider'),
+        find.textContaining(
+          'The current source includes general authentication',
+        ),
         findsOneWidget,
       );
       for (final (key, route) in [
-        ('home-contact-next-step', '/contact'),
+        ('home-contact-next-step', 'external'),
         ('home-sign-in-next-step', '/login'),
       ]) {
         final action = find.byKey(ValueKey(key));
         await tester.ensureVisible(action);
         await tester.pumpAndSettle();
         await tester.tap(action);
-        expect(routes.last, route);
+        if (route != 'external') expect(routes.last, route);
       }
       await tester.tap(find.byTooltip('Back to top'));
       await tester.pumpAndSettle();
@@ -550,10 +554,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     for (final (label, heading) in [
-      ('Our story', 'OUR STORY'),
-      ('Learning in practice', 'LEARNING IN PRACTICE'),
-      ('Partners', 'PARTNER WITH AFAQ'),
-      ('FAQs', 'QUESTIONS & ANSWERS'),
+      ('Product direction', 'PRODUCT DIRECTION'),
+      ('Implementation status', 'IMPLEMENTATION STATUS'),
+      ('Project information', 'PROJECT INFORMATION'),
+      ('FAQs', 'PROJECT INFORMATION'),
     ]) {
       await tester.tap(find.byTooltip('Open menu'));
       await tester.pumpAndSettle();
@@ -570,14 +574,14 @@ void main() {
     await tester.pumpAndSettle();
     final schoolMenu = find.widgetWithText(
       CheckedPopupMenuItem<String>,
-      'For Schools',
+      'For Colleges',
     );
     await tester.ensureVisible(schoolMenu);
     await tester.pumpAndSettle();
     await tester.tap(schoolMenu);
     await tester.pumpAndSettle();
     expect(
-      tester.getTopLeft(find.text('FOR SCHOOLS & MADRASAS')).dy,
+      tester.getTopLeft(find.text('FOR COLLEGES')).dy,
       inInclusiveRange(0, 400),
     );
   });
@@ -611,8 +615,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('What is Afaq?'));
-    await tester.tap(find.text('What is Afaq?'));
+    await tester.ensureVisible(find.text('What is CYBER LMS?'));
+    await tester.tap(find.text('What is CYBER LMS?'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
@@ -729,7 +733,7 @@ void main() {
     await tester.tap(faq);
     await tester.pumpAndSettle();
     expect(
-      tester.getTopLeft(find.text('QUESTIONS & ANSWERS')).dy,
+      tester.getTopLeft(find.text('PROJECT INFORMATION')).dy,
       inInclusiveRange(0, 400),
     );
     await tester.tap(find.byTooltip('Open menu'));
@@ -766,7 +770,7 @@ void main() {
       }
     }
 
-    await tester.ensureVisible(find.text("Qur'an Tracking"));
+    await tester.ensureVisible(find.text('Learning foundations'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('header-login')));
     expect(navigation, ['/login']);

@@ -4,7 +4,7 @@ import { sendSms, smsConfig, type SmsConfig } from '../shared/notifications/sms-
 
 type Sender = (config: SmsConfig, phone: string, message: string) => Promise<SmsResult>;
 export function donationThanks(amount: string, currency: string, id: bigint): string {
-  return `Afaq: Asante kwa mchango wako wa ${currency} ${amount}. Kumbukumbu: DON-${String(id).padStart(8, '0')}.`;
+  return `CYBER LMS: Asante kwa mchango wako wa ${currency} ${amount}. Kumbukumbu: DON-${String(id).padStart(8, '0')}.`;
 }
 
 export async function processDonationSms(db: PrismaClient, config: SmsConfig, send: Sender = sendSms) {

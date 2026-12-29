@@ -10,5 +10,5 @@ export function reportAsset(relative: string): string {
 
 export function reportLogo(doc: PDFKit.PDFDocument, x = 40, y = 22, width = 133) {
   doc.roundedRect(x, y, width + 20, 65, 6).fill('#F8F6F0');
-  doc.image(reportAsset('branding/afaq-logo.png'), x + 10, y + 10, { fit: [width, 45], align: 'center', valign: 'center' });
+  doc.image(reportAsset('branding/ninja-society-logo.png'), x + 10, y + 10, { fit: [width, 45], align: 'center', valign: 'center' });
 }

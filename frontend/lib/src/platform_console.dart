@@ -161,7 +161,11 @@ class PlatformApi {
     final version = sessionVersion;
     final data = await call(
       '/login',
-      body: {'email': email.trim(), 'password': password, if (code.isNotEmpty) 'code': code},
+      body: {
+        'email': email.trim(),
+        'password': password,
+        if (code.isNotEmpty) 'code': code,
+      },
     );
     if (version != sessionVersion) {
       throw const ApiException('Session changed. Sign in again.', 409);
@@ -902,7 +906,7 @@ class _PlatformConsoleState extends State<PlatformConsole> {
                     ),
                     const SizedBox(height: 12),
                     const Text(
-                      'Afaq code is assigned automatically when saved (for example AFQ-000001).',
+                      'College code is assigned automatically when saved (for example AFQ-000001).',
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -1154,7 +1158,7 @@ class _PlatformConsoleState extends State<PlatformConsole> {
   Widget _buildConsole(BuildContext context) {
     final legacy = Scaffold(
       appBar: AppBar(
-        title: const Text('Afaq / Platform governance'),
+        title: const Text('Ninja Society / Platform governance'),
         actions: [
           if (api.user != null)
             IconButton(
@@ -1214,7 +1218,7 @@ class _PlatformConsoleState extends State<PlatformConsole> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'AFAQ  /  TRUST & OVERSIGHT',
+                            'NINJA SOCIETY  /  TRUST & OVERSIGHT',
                             style: TextStyle(
                               color: Color(0xffe5c480),
                               letterSpacing: 2,
@@ -1322,10 +1326,12 @@ class _PlatformConsoleState extends State<PlatformConsole> {
                                     ],
                                     decoration: const InputDecoration(
                                       labelText: 'Authenticator code',
-                                      helperText: 'Required in production. Leave blank for development.',
+                                      helperText:
+                                          'Required in production. Leave blank for development.',
                                     ),
                                     onFieldSubmitted: (_) => signIn(),
-                                    validator: (v) => (v ?? '').isEmpty || v?.length == 6
+                                    validator: (v) =>
+                                        (v ?? '').isEmpty || v?.length == 6
                                         ? null
                                         : 'Enter the six-digit code.',
                                   ),

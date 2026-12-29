@@ -48,8 +48,8 @@ export async function inviteLearner(actor: AuthenticatedUser, rawId: unknown, in
   url.hash = '/activate-learner';
   const transport = createSmtpTransport(config);
   try {
-    const result = await transport.sendMail({ from: { name: 'Afaq', address: config.EMAIL_FROM }, to: email,
-      subject: 'Activate your Afaq learner account',
+    const result = await transport.sendMail({ from: { name: 'Ninja Society', address: config.EMAIL_FROM }, to: email,
+      subject: 'Activate your CYBER LMS learner account',
       text: `Your school has invited you to activate your learner account. Open ${url.href} and enter this private code:\n\n${token}\n\nIt expires in 24 hours. Do not forward it. If unexpected, contact your school.` });
     if (result.accepted.some(address => typeof address === 'string' && address.toLowerCase() === email)) return { delivery: 'SMTP_ACCEPTED', expiresAt };
   } catch { /* Delivery may have succeeded before a timeout. */ }

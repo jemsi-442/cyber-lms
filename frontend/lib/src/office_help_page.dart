@@ -67,7 +67,7 @@ class _OfficeHelpScreenState extends State<OfficeHelpScreen> {
               ? 'Help signing in'
               : parent
               ? 'Parent account access'
-              : 'Contact the foundation',
+              : 'Contact CYBER LMS maintainers',
           'message': recovery
               ? 'Please help me regain access to my account. ${message.text.trim()}'
               : parent
@@ -86,7 +86,7 @@ class _OfficeHelpScreenState extends State<OfficeHelpScreen> {
       if (mounted) {
         setState(
           () => error = switch (exception.statusCode) {
-            0 => 'We could not reach the office. Please try again.',
+            0 => 'We could not send your message. Please try again.',
             429 => 'Please wait a moment before trying again.',
             _ => 'We could not send your message. Please try again later.',
           },
@@ -104,7 +104,7 @@ class _OfficeHelpScreenState extends State<OfficeHelpScreen> {
         ? 'Sign-in help'
         : parent
         ? 'Parent access'
-        : 'Contact office',
+        : 'Contact project maintainers',
     child: sent
         ? Column(
             mainAxisSize: MainAxisSize.min,
@@ -126,7 +126,7 @@ class _OfficeHelpScreenState extends State<OfficeHelpScreen> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'Our office will contact you using the details you shared.',
+                'The project team will review your message using the details you shared.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: publicMuted, height: 1.5),
               ),
@@ -157,8 +157,8 @@ class _OfficeHelpScreenState extends State<OfficeHelpScreen> {
                   recovery
                       ? 'Share your account details. Our office will help you sign in again.'
                       : parent
-                      ? 'Our office will help link your account to your child.'
-                      : 'Tell us how we can help you or your school.',
+                      ? 'Contact the project maintainers about account access.'
+                      : 'Tell us how we can help with CYBER LMS.',
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: publicMuted, height: 1.5),
                 ),

@@ -142,7 +142,9 @@ class PublicInformationScreen extends StatelessWidget {
                                       Icons.mail_outline_rounded,
                                       size: AfaqDesign.iconSmall,
                                     ),
-                                    label: const Text('Contact Office'),
+                                    label: const Text(
+                                      'Contact project maintainers',
+                                    ),
                                   ),
                                 ],
                               ),

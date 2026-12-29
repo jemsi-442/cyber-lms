@@ -227,7 +227,7 @@ class PlatformOfficeDashboard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                'AFAQ / INSTITUTION WORKSPACE',
+                'NINJA SOCIETY / COLLEGE WORKSPACE',
                 style: TextStyle(
                   color: AfaqDesign.gold,
                   fontSize: 12,

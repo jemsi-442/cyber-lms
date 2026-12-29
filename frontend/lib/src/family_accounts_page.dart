@@ -235,8 +235,8 @@ class _FamilyAccountsPageState extends State<FamilyAccountsPage> {
 
   void showSignInInstructions(String number) {
     final instructions =
-        'Afaq family account\n\n'
-        '1. Open the Afaq sign-in page provided by your madrasa.\n'
+        'CYBER LMS family account\n\n'
+        '1. Open the CYBER LMS sign-in page provided by your madrasa.\n'
         '2. Enter your family number: $number\n'
         '3. Enter your existing password, or the initial password shared privately by your madrasa. The family number is not your password.\n'
         '4. Once signed in, select a child to view their records and progress.\n\n'

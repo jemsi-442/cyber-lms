@@ -52,7 +52,7 @@ void main() {
             ),
           ),
         );
-        expect(find.text('AFAQ / IT WORKSPACE'), findsOneWidget);
+        expect(find.text('NINJA SOCIETY / IT WORKSPACE'), findsOneWidget);
         expect(find.text('Account ID'), findsOneWidget);
         expect(find.text('31 Oct 2026, 08:30 UTC'), findsOneWidget);
         expect(tester.takeException(), isNull);

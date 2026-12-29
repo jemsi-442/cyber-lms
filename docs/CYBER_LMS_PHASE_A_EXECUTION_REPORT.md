@@ -2,71 +2,53 @@
 
 **Organization:** Ninja Society
 **Product:** CYBER LMS — CyberSecurity Learning Management System
-**Official website:** ninjasociety.site
+**Website:** https://ninjasociety.site
 **GitHub:** https://github.com/jemsi-442/cyber-lms
-**Visibility:** Public
+
+## Documentation and application content independence cleanup
+
+The repository's current documentation, published documents, project metadata and user-facing copy were reviewed for brand consistency. Public-facing content now identifies CYBER LMS as a Ninja Society product and describes current foundations separately from planned college and cybersecurity capabilities.
+
+The root README and public Flutter homepage describe the product purpose, current implementation status and planned work without relying on prior organizational narratives. The web startup page, manifest, app wordmark, report PDF branding and project documentation use the approved Ninja Society identity and logo.
+
+Obsolete branded handbook artifacts, superseded image assets and their dedicated build scripts were removed from the current tree. Current product overview and project proposal PDFs were retained after text extraction and page-count checks; their content was not changed in this cleanup because those documents already use the approved identity.
+
+## Areas reviewed
+
+- Root and frontend README files, project instructions, status and access documentation.
+- Backend development and report-branding documentation.
+- Public homepage, authentication headings, platform workspace labels, report labels, web bootstrap copy and web app metadata.
+- Project and architecture documents under `docs/`.
+- Current product overview and project proposal PDFs.
+- Static assets and references to obsolete branded image and handbook artifacts.
+- Native platform identity configuration, read-only.
+
+## Native identity migration inventory
+
+Native identifiers were left unchanged. They require a separate migration plan because mobile operating systems, build projects, signing records, Firebase registrations, deep links, installed applications and release/update continuity may depend on them.
+
+- `frontend/android/app/build.gradle.kts`: Android application ID and Gradle namespace retain the existing package identity.
+- `frontend/android/app/src/main/kotlin/org/modernislamicfoundation/mif_app/MainActivity.kt`: Kotlin package declaration and source path retain the existing namespace.
+- `frontend/ios/Runner/Info.plist` and `frontend/ios/Runner.xcodeproj/project.pbxproj`: iOS bundle and project identity settings remain unchanged.
+- `frontend/pubspec.yaml`: Dart package name remains as an import/build identifier; changing it would require coordinated source and test import updates.
+- Related Firebase, signing and deep-link configuration was not changed.
+
+These are technical identifiers, not user-facing brand copy. Renaming any of them requires coordinated native build and distribution testing in a separately authorized migration.
+
+## Verification
+
+- Repository identity was verified at `/tmp/cyber-lms-publication`, branch `main`, with HTTPS `origin` set to `https://github.com/jemsi-442/cyber-lms.git`.
+- The starting commit was `3c43a712886031afa5b6d2a5bec6d020c8883cda`; the candidate began clean.
+- Case-insensitive scans covered readable repository text, documentation and extracted PDF text. Remaining historical strings are confined to compatibility-sensitive technical identifiers, synthetic fixtures and deployment configuration; no historical-origin statement remains in the reviewed public product copy.
+- Both retained PDFs have 12 pages. `pdfinfo`, `pdftotext`, rendered page contact sheets and OCR checks completed; no old-brand text was found and no PDF edits were needed.
+- Native identity paths were compared with the starting revision and remain unchanged. No database schema, migration, authentication/authorization logic, production infrastructure or Git history was changed.
+- `git diff --check` passed. The Dart formatter rewrote 13 edited Dart files; its CLI exited nonzero after formatting because it could not write its telemetry file outside the workspace, and `flutter_lints` is unavailable. Six changed JavaScript files passed `node --check`. No automated application tests were run: backend test dependencies are not installed in this checkout, and Flutter tests require the external Flutter SDK cache to be writable. No test pass is claimed.
+- Final commit and remote synchronization status are recorded below after publication.
+
+## Compatibility-sensitive identifiers retained
+
+Deployment origins and sender settings, local demo directories, API/browser headers, storage keys, and test fixtures retain their existing technical values. They were not renamed because they are consumed by configuration, persisted data, tools or clients and need a separately reviewed compatibility migration. They are not presented as current CYBER LMS public branding.
 
 ## Publication status
 
-The CYBER LMS repository was already created and published before the Ninja Society branding update. Its initial commit remains:
-
-- `db9e40c8850139a858f5b3122607fb48cf873ce1` — `chore: initialize CYBER LMS repository`
-
-The initial snapshot was followed by the publication report commit `7b2c5d15a9313c0d09534281b85bb10a96bc46be`. This branding update was committed and pushed as:
-
-- `54ac2c5` — `chore: apply Ninja Society branding to CYBER LMS`
-
-The existing public repository was updated. Its history was not reset or rewritten, and no original AFAQ repository was pushed.
-
-## Organization, product and README
-
-The root README states that Ninja Society presents CYBER LMS and distinguishes the organization from the product. It links to the supplied Ninja Society logo through a repository-relative asset path and identifies `ninjasociety.site` as the official website.
-
-The README was submitted to GitHub's Markdown renderer; the product identity and logo link rendered successfully.
-
-## Transformed documents
-
-The candidate now contains:
-
-- `frontend/assets/CYBER-LMS-Product-Overview.pdf` — 12 pages.
-- `frontend/assets/CYBER-LMS-Project-Proposal.pdf` — 12 pages.
-- `frontend/assets/Ninja Society (NS) logo.webp` — the supplied official asset.
-
-Both PDFs were rewritten for Ninja Society and CYBER LMS. Their content covers product direction, current source foundations, planned college and cybersecurity workflows, architecture, user roles, security, delivery and quality requirements. Implemented and planned capabilities are distinguished. No customers, partnerships, awards, financial projections, performance metrics, certifications or production deployment are claimed.
-
-Both documents use the official website as their contact reference. The source PDFs' former organization, event, agency, sponsor, bank and personal contact content was removed from the transformed documents. The prior collaboration brief was replaced by a project proposal.
-
-Validation results:
-
-- All 24 pages were rendered and visually reviewed; layout and text were readable.
-- Text extraction found all pages populated and no former MIF/AFAQ identity, old organization contact detail, email address or phone number in either PDF.
-- PDF titles and authors identify CYBER LMS and Ninja Society.
-- The logo's source and candidate files have identical SHA-256 content and identical 1536 by 1024 dimensions. The asset itself was not altered.
-
-The original PDF blobs remain recoverable from the preserved outer Git history bundle. At the time of this branding update, the source checkout showed local deletions for the two original PDFs and other frontend assets; those local changes were left untouched.
-
-## Repository and preservation
-
-The independent CYBER publication checkout is `/tmp/cyber-lms-publication`. It has one root Git repository, one HTTPS `origin` pointing to `https://github.com/jemsi-442/cyber-lms.git`, and no nested backend Git directory. `backend/` is tracked as ordinary files with no gitlink.
-
-The original outer and nested AFAQ repositories remain in the project checkout. Their local work and Git metadata were not removed. Their separate bundles and metadata copies are in the owner-approved `/home/jaykali/backups/cyber-lms-phase-a` directory, which is mode `0700`. The owner directed that these local preservation artifacts remain unencrypted.
-
-Both bundles passed `git bundle verify`; bundle restores and Git object checks passed. Saved refs and status matched, and untracked file manifests matched their SHA-256 checks. The outer and nested original HEADs remain `290527f0bfd1ebb5edf61eb637b4d45e07c4daab` and `169cce6ef727dc39f25747968fbfffaf8d11df2b`, respectively. The original histories were not merged.
-
-## Public security review
-
-The owner confirmed that the seeded development defaults in `backend/scripts/seed-admin.ts`, `backend/DEVELOPMENT.md` and `.github/workflows/ci.yml` are ordinary development/CI credentials. They were retained. Static checks confirmed that the CI provider mode is mocked and its provider API key assignment is empty.
-
-The candidate scan found no private-key markers, common cloud/provider token patterns, JWT-shaped values, real environment files, database dumps or logs. The transformed PDFs contain no email addresses or phone numbers. The repository retains synthetic test addresses and third-party license attribution details where used by tests or notices. No private customer or learner records were identified by the publication review. `backend/.env` was not opened, printed, hashed or copied into the candidate.
-
-## GitHub verification
-
-The authenticated account was `jemsi-442`, active, with the `repo` scope and HTTPS Git operations. GitHub reports the repository as public, with description `CyberSecurity Learning Management System` and default branch `main`.
-
-The branding commit was pushed without force. Local `main` tracks `origin/main`. Final local/remote commit consistency and clean candidate status were checked after publication.
-
-## Remaining limitations
-
-The repository still includes AFAQ-derived school-oriented source modules and documentation. The README and PDFs state that these are source foundations and that the college-only model and cybersecurity-specific workflows are planned. Product, licensing and domain-conversion work remains.
-
-No application functionality, database schema, migration or production infrastructure was changed. No application test suite, database operation or deployment was run. Verification covered repository state, public security patterns, README Markdown rendering, and all pages of the transformed PDFs.
+GitHub connectivity and authentication were verified in the network-enabled execution context. The public repository metadata matches `jemsi-442/cyber-lms`, and `origin/main` was fetched and confirmed at the expected starting commit before this publication commit. The publication commit and push result are recorded in the task completion report accompanying this document.

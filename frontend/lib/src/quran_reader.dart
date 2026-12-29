@@ -82,7 +82,7 @@ Future<void> showQuranReader(
   context: context,
   builder: (context) => WorkspaceFormDialog(
     title: const Text("Qur'an Reader"),
-    eyebrow: 'AFAQ / READING SPACE',
+    eyebrow: 'CYBER LMS / LEARNING SPACE',
     icon: Icons.menu_book_outlined,
     content: SizedBox(
       width: 900,

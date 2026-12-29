@@ -26,7 +26,7 @@ export type ReportLayout = {
 export function tabularReportPdf(title: string, subtitle: string, columns: string[], rows: string[][], layout: ReportLayout = {}): Promise<Buffer> {
   return new Promise((done, reject) => {
     const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 36, bufferPages: true,
-      info: { Title: title, Author: 'Afaq' } });
+      info: { Title: title, Author: 'Ninja Society' } });
     const chunks: Buffer[] = [];
     doc.on('data', c => chunks.push(c)); doc.on('error', reject); doc.on('end', () => done(Buffer.concat(chunks)));
     doc.registerFont('body', reportAsset('fonts/DejaVuSans.ttf'));
@@ -121,7 +121,7 @@ export function tabularReportPdf(title: string, subtitle: string, columns: strin
     for (let i = 0; i < pages.count; i++) {
       doc.switchToPage(i);
       doc.moveTo(36, 550).lineTo(doc.page.width - 36, 550).strokeColor('#DDE3E8').stroke();
-      doc.font('body').fontSize(8).fillColor('#63758A').text('Afaq | Read-only snapshot | Share only with authorized recipients', 36, 562, { lineBreak: false });
+      doc.font('body').fontSize(8).fillColor('#63758A').text('CYBER LMS | Read-only snapshot | Share only with authorized recipients', 36, 562, { lineBreak: false });
       doc.text(`Page ${i + 1} of ${pages.count}`, doc.page.width - 115, 562, { lineBreak: false });
     }
     doc.end();

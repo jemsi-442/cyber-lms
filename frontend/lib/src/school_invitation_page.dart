@@ -121,7 +121,7 @@ class _SchoolInvitationPageState extends State<SchoolInvitationPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: paper,
-    appBar: AppBar(title: const Text('Afaq / School onboarding')),
+    appBar: AppBar(title: const Text('CYBER LMS / College onboarding')),
     body: SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -143,7 +143,7 @@ class _SchoolInvitationPageState extends State<SchoolInvitationPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'AFAQ  /  A TRUSTED BEGINNING',
+                        'CYBER LMS  /  COLLEGE LEARNING',
                         style: TextStyle(
                           color: Color(0xffe5c480),
                           letterSpacing: 2,
@@ -191,7 +191,7 @@ class _SchoolInvitationPageState extends State<SchoolInvitationPage> {
                               ),
                               const SizedBox(height: 12),
                               const Text(
-                                'Your administrator account has been created but is not active yet. The Afaq team must complete its activation review before you can sign in.',
+                                'Your administrator account has been created but is not active yet. A platform administrator must complete the activation review before you can sign in.',
                               ),
                               const SizedBox(height: 12),
                               const Text(

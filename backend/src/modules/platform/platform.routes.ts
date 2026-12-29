@@ -234,9 +234,9 @@ export function createPlatformRouter(db: PrismaClient, secret: string, schoolSec
         row.locations.join('; '), row.admins.join('; '), String(row.students ?? '-'), String(row.teachers ?? '-'), row.status];
     });
     const pdf = await tabularReportPdf('Madrasa directory', `${data.total} records | Current directory filters | ${new Date().toISOString().slice(0, 10)}`,
-      ['Madrasa', 'Afaq code', 'Location', 'Branches', 'Assigned admins', 'Learners', 'Teachers', 'Status'], rows);
+      ['Institution', 'Institution code', 'Location', 'Branches', 'Assigned admins', 'Learners', 'Teachers', 'Status'], rows);
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ success: true, data: { fileName: 'afaq-madrasas.pdf', base64: pdf.toString('base64') } });
+    res.json({ success: true, data: { fileName: 'cyber-lms-colleges.pdf', base64: pdf.toString('base64') } });
   }));
   router.get("/staff-directory", asyncHandler(async (req, res) => {
     res.json({ success: true, data: await service.staffDirectory(req.platformContext!, req.query) });

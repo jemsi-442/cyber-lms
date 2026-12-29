@@ -704,7 +704,7 @@ class _ReportsState extends State<InstitutionalReportsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'AFAQ · INSTITUTION WORKSPACE',
+          'NINJA SOCIETY · COLLEGE WORKSPACE',
           style: TextStyle(
             color: AfaqDesign.gold,
             letterSpacing: 2,

@@ -951,7 +951,7 @@ class FamilyMessagesPageState extends State<FamilyMessagesPage> {
                         ),
                         SizedBox(height: 12),
                         Text(
-                          'Sent means saved in Afaq. Read means the recipient opened the messages.',
+                          'Sent means saved in CYBER LMS. Read means the recipient opened the messages.',
                           style: TextStyle(color: muted, height: 1.6),
                         ),
                       ],

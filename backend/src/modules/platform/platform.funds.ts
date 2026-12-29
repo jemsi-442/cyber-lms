@@ -9,7 +9,7 @@ export class PlatformFundsService {
   constructor(private readonly db: PrismaClient) {}
   async pdf(actor: PlatformContext, input: unknown) {
     const snapshot = await this.overview(actor, input);
-    return { fileName: `afaq-financial-summary-${snapshot.month}-${snapshot.currency}-page-${snapshot.page}.pdf`,
+    return { fileName: `cyber-lms-financial-summary-${snapshot.month}-${snapshot.currency}-page-${snapshot.page}.pdf`,
       base64: (await fundsPdf(snapshot)).toString('base64') };
   }
   async messages(actor: PlatformContext) {

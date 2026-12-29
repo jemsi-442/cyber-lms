@@ -1,4 +1,4 @@
-# AFAQ LMS — AdminAssignment Schema & Authorization Architecture Design
+# CYBER LMS — AdminAssignment Schema & Authorization Architecture Design
 
 **Status:** Read-only architecture proposal; implementation is not authorized.
 
@@ -14,7 +14,7 @@ The assignment-set invariant is cross-row: an ADMIN in one Organization has eith
 
 ## 2. Governance Decisions (Confirmed)
 
-- Each institution has its own Organization. Its institution type is exactly one of `SCHOOL`, `MADRASA`, or `COLLEGE`; AFAQ is the platform provider, not an institution tenant.
+- Each institution has its own Organization. Its institution type is exactly one of `SCHOOL`, `MADRASA`, or `COLLEGE`; Ninja Society is the platform provider, not an institution tenant.
 - `ADMIN` is the sole institutional administrator role. No `ORG_ADMIN`, `SCHOOL_ADMIN`, or `MADRASA_ADMIN` role codes.
 - ADMIN scope is explicitly `INSTITUTION_WIDE` or `BRANCH_SPECIFIC`.
 - An ADMIN can have multiple branch-specific assignments in one Organization, or one institution-wide assignment. The two modes cannot coexist for the same ADMIN and Organization.

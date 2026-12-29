@@ -25,7 +25,7 @@ class BrandMark extends StatelessWidget {
       children: [
         ClipOval(
           child: Image.asset(
-            'assets/mif-logo.png',
+            'assets/Ninja Society (NS) logo.webp',
             width: compact ? 43 : 54,
             height: compact ? 43 : 54,
             fit: BoxFit.cover,

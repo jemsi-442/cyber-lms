@@ -33,9 +33,9 @@ describe('IT provisioning queue', () => {
   });
   it('searches only school names and codes while retaining approved scope and pagination', async () => {
     const f = fixture();
-    await f.service.listProvisioningQueue(actor, { q: '  Afaq  ', page: 2, pageSize: 20 });
+    await f.service.listProvisioningQueue(actor, { q: '  CYBER LMS  ', page: 2, pageSize: 20 });
     expect(f.tx.tenantApplication.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { status: 'APPROVED', OR: [{ schoolName: { contains: 'Afaq' } }, { requestedCode: { contains: 'Afaq' } }] },
+      where: { status: 'APPROVED', OR: [{ schoolName: { contains: 'CYBER LMS' } }, { requestedCode: { contains: 'CYBER LMS' } }] },
       skip: 20, take: 20,
     }));
   });

@@ -1,1 +1,1 @@
-const appBrandName = 'Afaq';
+const appBrandName = 'Ninja Society';

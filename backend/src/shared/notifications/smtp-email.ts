@@ -50,7 +50,7 @@ export function createSmtpEmail(environment: Record<string, string | undefined>)
       const messageId = `<${id}@${config.EMAIL_FROM.split("@")[1]}>`;
       try {
         const result = await transport.sendMail({
-          from: { name: "Afaq", address: config.EMAIL_FROM }, to: draft.to,
+          from: { name: "Ninja Society", address: config.EMAIL_FROM }, to: draft.to,
           subject: draft.subject, text: draft.text, html: draft.html, messageId,
           disableFileAccess: true, disableUrlAccess: true,
         });

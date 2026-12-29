@@ -1,5 +1,5 @@
 name: mif_app
-description: Afaq cross platform client
+description: CYBER LMS cross-platform client
 publish_to: none
 version: 0.1.0+1
 
@@ -29,8 +29,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/home/
-    - assets/mif-logo.png
-    - assets/learning-hero.png
+    - assets/Ninja Society (NS) logo.webp
     - assets/media-preview/
   fonts:
     - family: Lato

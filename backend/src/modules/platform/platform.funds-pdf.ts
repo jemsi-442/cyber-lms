@@ -14,7 +14,7 @@ export function fundsPdf(snapshot: Snapshot): Promise<Buffer> {
       .find(path => existsSync(resolve(path, 'DejaVuSans.ttf')));
     if (!fonts) return reject(new Error('Report fonts are missing'));
     const doc = new PDFDocument({ size: 'A4', margin: 40, bufferPages: true,
-      info: { Title: `Afaq financial summary - ${snapshot.month}`, Author: 'Afaq' } });
+      info: { Title: `CYBER LMS financial summary - ${snapshot.month}`, Author: 'Ninja Society' } });
     const chunks: Buffer[] = [];
     doc.on('data', chunk => chunks.push(chunk));
     doc.on('error', reject);
@@ -86,7 +86,7 @@ export function fundsPdf(snapshot: Snapshot): Promise<Buffer> {
     for (let i = 0; i < pages.count; i++) {
       doc.switchToPage(i);
       doc.moveTo(40, 784).lineTo(555, 784).strokeColor('#DDE3E8').stroke();
-      doc.font('body').fontSize(8).fillColor(muted).text(`Afaq | ${snapshot.month} | ${snapshot.currency}`, 40, 795, { lineBreak: false });
+      doc.font('body').fontSize(8).fillColor(muted).text(`CYBER LMS | ${snapshot.month} | ${snapshot.currency}`, 40, 795, { lineBreak: false });
       doc.text(`Page ${i + 1} of ${pages.count}`, 465, 795, { lineBreak: false });
     }
     doc.end();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'design_tokens.dart';
 import 'shared_feedback.dart';
 
@@ -9,6 +10,12 @@ import 'public_palette.dart';
 export 'public_palette.dart';
 
 typedef PublicNavigate = void Function(String path);
+
+Future<void> openCyberLmsRepository() => launchUrl(
+  Uri.parse('https://github.com/jemsi-442/cyber-lms'),
+  mode: LaunchMode.externalApplication,
+  webOnlyWindowName: '_blank',
+);
 
 ThemeData publicTheme(BuildContext context) => Theme.of(context).copyWith(
   scaffoldBackgroundColor: publicCream,
@@ -74,15 +81,20 @@ class PublicBrand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mark = CustomPaint(
-      size: Size.square(
-        stacked
-            ? 82
-            : compact
-            ? 38
-            : 48,
-      ),
-      painter: _BrandPainter(light: light),
+    final mark = Image.asset(
+      'assets/Ninja Society (NS) logo.webp',
+      width: stacked
+          ? 82
+          : compact
+          ? 38
+          : 48,
+      height: stacked
+          ? 82
+          : compact
+          ? 38
+          : 48,
+      fit: BoxFit.contain,
+      semanticLabel: 'Ninja Society official logo',
     );
     final name = Text(
       publicBrandName,
@@ -132,51 +144,6 @@ class PublicBrand extends StatelessWidget {
             ),
     );
   }
-}
-
-class _BrandPainter extends CustomPainter {
-  const _BrandPainter({this.light = false});
-  final bool light;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width / 100, size.height / 100);
-    final paint = Paint()..color = const Color(0xFFC39743);
-    canvas.drawPath(
-      Path()
-        ..moveTo(50, 2)
-        ..lineTo(73, 26)
-        ..lineTo(50, 49)
-        ..lineTo(27, 26)
-        ..close(),
-      paint,
-    );
-    paint.color = light ? Colors.white : publicBrandBlue;
-    canvas.drawPath(
-      Path()
-        ..moveTo(25, 29)
-        ..cubicTo(10, 43, 3, 58, 5, 83)
-        ..lineTo(29, 91)
-        ..cubicTo(28, 73, 35, 63, 47, 53)
-        ..close(),
-      paint,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(75, 29)
-        ..cubicTo(90, 43, 97, 58, 95, 83)
-        ..lineTo(71, 91)
-        ..cubicTo(72, 73, 65, 63, 53, 53)
-        ..close(),
-      paint,
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _BrandPainter oldDelegate) =>
-      oldDelegate.light != light;
 }
 
 class PublicHeaderBar extends StatelessWidget {
@@ -417,7 +384,7 @@ class MobilePublicFrame extends StatelessWidget {
                               PublicBrand(light: true, compact: true),
                               SizedBox(height: 18),
                               Text(
-                                'Faith. Knowledge. Possibility.',
+                                'Cybersecurity learning for colleges.',
                                 style: TextStyle(
                                   color: publicHeaderAccent,
                                   fontFamily: 'NotoSerifDisplay',
@@ -622,8 +589,8 @@ class _AuthStory extends StatelessWidget {
                   const SizedBox(height: 18),
                   Text(
                     registration
-                        ? 'A new chapter.\nA world of possibility.'
-                        : 'A place to learn.\nA community to grow.',
+                        ? 'Cybersecurity learning.\nCollege opportunity.'
+                        : 'A platform to learn.\nA community to grow.',
                     style: const TextStyle(
                       fontFamily: 'NotoSerifDisplay',
                       color: Colors.white,
@@ -635,7 +602,7 @@ class _AuthStory extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    'Rooted in Islamic values. Connected through learning.',
+                    'Ninja Society presents CYBER LMS for college cybersecurity learning.',
                     style: TextStyle(
                       color: Color(0xFFCFDDE4),
                       fontSize: 14,

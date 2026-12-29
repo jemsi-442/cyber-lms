@@ -8,7 +8,7 @@ const input = { kind: "FAMILY_APPROVED" as const, recipient: "parent@example.tes
 describe("family email drafts", () => {
   it("provides branded text and HTML without inventing a password", () => {
     const draft = buildFamilyEmail(input);
-    expect(draft.subject).toContain("Afaq");
+    expect(draft.subject).toContain("CYBER LMS");
     expect(draft.text).toContain(input.familyLoginId);
     expect(draft.text).toContain("password you chose");
     expect(draft.html).toContain('href="https://example.test/#/login"');

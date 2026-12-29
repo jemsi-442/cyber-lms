@@ -11,7 +11,7 @@ async function main() {
   }
   // Explicit file only: do not merge development secrets or import runtime env/DB modules.
   const report = productionPreflight(parse(await readFile(args[1], "utf8")));
-  console.log("Afaq production preflight (offline; values redacted)");
+  console.log("CYBER LMS production preflight (offline; values redacted)");
   for (const item of report.checks) console.log(`[${item.status}] ${item.id}: ${item.message}`);
   console.log(report.configurationPassed
     ? "Configuration checks passed. Deployment is NOT verified; complete all MANUAL checks."

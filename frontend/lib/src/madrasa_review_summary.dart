@@ -25,7 +25,7 @@ class MadrasaReviewSummary extends StatelessWidget {
           child: WorkspaceRecordDetails(
             fields: [
               ('Madrasa', '${record['schoolName'] ?? 'Not recorded'}'),
-              ('Afaq code', '${record['requestedCode'] ?? 'Not recorded'}'),
+              ('College code', '${record['requestedCode'] ?? 'Not recorded'}'),
               (
                 'Proposed administrator email',
                 '${record['adminEmail'] ?? 'Not recorded'}',

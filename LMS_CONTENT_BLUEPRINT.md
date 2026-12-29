@@ -1,4 +1,4 @@
-# Afaq LMS Content Blueprint
+# CYBER LMS Content Blueprint
 
 Last updated: `2026-10-01`
 

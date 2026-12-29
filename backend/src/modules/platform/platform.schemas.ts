@@ -16,7 +16,7 @@ export const tenantApplicationSchema = z.object({
   schoolName: z.string().trim().min(2).max(150),
   requestedCode: z.string().trim().toLowerCase().min(3).max(50)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, digits and single hyphens")
-    .refine(code => !/^afq-\d+$/.test(code), 'Numbered Afaq codes are assigned by the server').optional(),
+    .refine(code => !/^afq-\d+$/.test(code), 'Numbered college codes are assigned by the server').optional(),
   governmentRegistrationNumber: z.string().trim().min(1).max(100).optional(),
   adminEmail: z.string().trim().toLowerCase().email().max(150),
 }).strict();

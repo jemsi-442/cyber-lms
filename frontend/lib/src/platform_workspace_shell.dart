@@ -162,7 +162,7 @@ class PlatformTaskIntro extends StatelessWidget {
         Icons.school_outlined,
       ),
       PlatformPage.accounts => (
-        'The people behind Afaq',
+        'Ninja Society project team',
         'Review company access and account status. School staff accounts belong to each madrassa and are managed separately.',
         Icons.badge_outlined,
       ),
@@ -423,8 +423,8 @@ class _PlatformWorkspaceShellState extends State<PlatformWorkspaceShell> {
                                   if (wide)
                                     Text(
                                       isAdmin
-                                          ? 'Afaq / Company office'
-                                          : 'Afaq / IT operations',
+                                          ? 'Ninja Society / Platform operations'
+                                          : 'Ninja Society / IT operations',
                                       style: const TextStyle(
                                         color: Color(0xff6a7881),
                                         fontSize: 12,

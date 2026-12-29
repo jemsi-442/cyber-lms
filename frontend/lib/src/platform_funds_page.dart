@@ -407,7 +407,7 @@ class _FundsState extends State<PlatformFundsPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                'AFAQ · INSTITUTION WORKSPACE',
+                'NINJA SOCIETY · COLLEGE WORKSPACE',
                 style: TextStyle(
                   color: AfaqDesign.actionGold,
                   letterSpacing: 1.5,

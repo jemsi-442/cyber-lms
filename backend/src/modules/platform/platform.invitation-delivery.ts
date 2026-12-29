@@ -15,8 +15,8 @@ export function invitationMessage(input: { token: string; email: string; expires
     throw new Error('Invalid invitation page URL');
   }
   return {
-    to: input.email, subject: 'Your Afaq madrasa administrator invitation',
-    text: `You have been invited to set up your madrasa administrator account.\n\nOpen: ${link.href}\n\nEnter this private one-use invitation code:\n${input.token}\n\nChoose your own password. This invitation expires at ${input.expiresAt.toISOString()}. Your account will remain pending until activation.\n\nDo not forward this email or share the code. If you did not expect this invitation, ignore it and contact the Afaq team.`,
+    to: input.email, subject: 'Your CYBER LMS college administrator invitation',
+    text: `You have been invited to set up your college administrator account.\n\nOpen: ${link.href}\n\nEnter this private one-use invitation code:\n${input.token}\n\nChoose your own password. This invitation expires at ${input.expiresAt.toISOString()}. Your account will remain pending until activation.\n\nDo not forward this email or share the code. If you did not expect this invitation, ignore it and contact the project maintainers.`,
   };
 }
 
@@ -30,7 +30,7 @@ export function createInvitationDelivery(environment: Record<string, string | un
     const draft = invitationMessage(input, url);
     try {
       const result = await transport.sendMail({ ...draft,
-        from: { name: 'Afaq', address: config.EMAIL_FROM },
+        from: { name: 'Ninja Society', address: config.EMAIL_FROM },
         messageId: `<${randomUUID()}@${config.EMAIL_FROM.split('@')[1]}>`,
         disableFileAccess: true, disableUrlAccess: true,
       });

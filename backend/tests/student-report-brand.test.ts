@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { writeFileSync } from 'node:fs';
 import { reportPdf } from '../src/modules/student-reports/report-pdf';
 
-it('keeps the Afaq logo on a multi-page student report with long feedback', async () => {
+it('keeps the CYBER LMS logo on a multi-page student report with long feedback', async () => {
   const pdf = await reportPdf({ school: 'Synthetic school', period: { name: 'Synthetic term', startsOn: '2026-01-01', endsOn: '2026-04-01' },
     student: { id: '1', fullName: 'Synthetic learner', admissionNo: 'TEST-1' }, className: 'Synthetic class', teacher: 'Synthetic teacher',
     feedback: 'Synthetic feedback. '.repeat(500), policy: 'Synthetic report policy.', assessments: [],

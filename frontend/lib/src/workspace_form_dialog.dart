@@ -9,7 +9,7 @@ class WorkspaceFormDialog extends StatelessWidget {
     required this.content,
     this.actions,
     this.icon = Icons.edit_note_rounded,
-    this.eyebrow = 'AFAQ / WORKSPACE',
+    this.eyebrow = 'NINJA SOCIETY / WORKSPACE',
   });
   final Widget title, content;
   final List<Widget>? actions;

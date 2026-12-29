@@ -200,7 +200,7 @@ class _OversightState extends State<CurriculumOversightPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
-            'AFAQ · INSTITUTION WORKSPACE',
+            'NINJA SOCIETY · COLLEGE WORKSPACE',
             style: TextStyle(
               color: AfaqDesign.actionGold,
               fontSize: 12,

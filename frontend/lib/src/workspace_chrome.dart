@@ -237,7 +237,7 @@ class WorkspaceFooter extends StatelessWidget {
           border: Border(top: BorderSide(color: Color(0xffe2e7eb))),
         ),
         child: Text(
-          '\u00a9 ${DateTime.now().year} Afaq. All rights reserved.',
+          '\u00a9 ${DateTime.now().year} Ninja Society. All rights reserved.',
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: AfaqDesign.muted,

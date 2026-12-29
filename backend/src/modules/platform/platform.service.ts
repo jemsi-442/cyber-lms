@@ -691,7 +691,7 @@ export class PlatformGovernanceService {
         actorId: account.id, actorRole: account.role, action: 'platform.audit.exported',
         entityType: 'AuditExport', entityId: randomUUID(), metadata: { count: events.length, eventIds: ids, generatedAt },
       } });
-      return { fileName: `afaq-audit-${generatedAt.slice(0, 10)}.pdf`, base64: pdf.toString('base64') };
+      return { fileName: `cyber-lms-audit-${generatedAt.slice(0, 10)}.pdf`, base64: pdf.toString('base64') };
     });
   }
 

@@ -145,6 +145,6 @@ export class InstitutionalReportsService {
         ...(snapshot.sections.includes('followups') ? ['Support notes are those open at the end of the reporting month.'] : []),
       ],
     });
-    return { fileName: `afaq-institution-${snapshot.month}-${row.id}.pdf`, base64: pdf.toString('base64') };
+    return { fileName: `cyber-lms-institution-${snapshot.month}-${row.id}.pdf`, base64: pdf.toString('base64') };
   }
 }

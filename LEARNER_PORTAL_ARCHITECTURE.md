@@ -2,7 +2,7 @@
 
 ## Implemented: School Records (2026-09-28)
 
-The student reference screens guide layout, not data. The existing MIF brand,
+The student reference screens guide layout, not data. The existing Ninja Society brand,
 navy/gold chrome, typography and responsive Flutter design system are retained.
 No reference names, scores, ranks, progress claims or private conversations are
 seeded into live accounts.

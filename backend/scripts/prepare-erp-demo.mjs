@@ -6,7 +6,7 @@ export async function prepareErpDemo(db) {
   return db.$transaction(async tx => {
     const org = await tx.organization.findUnique({ where: { code: 'demo-madrasa' } });
     if (!org || org.status !== 'ACTIVE') throw new Error('Active demo madrasa required.');
-    const name = 'Afaq Demo Madrasa';
+    const name = 'CYBER LMS Demo Institution';
     if (!['Demo Madrasa', name].includes(org.name)) {
       throw new Error('Existing madrasa name was customised; no changes made.');
     }

@@ -1,4 +1,4 @@
-# Afaq Project Status
+# Ninja Society Project Status
 
 Last updated: `2026-10-16`
 
@@ -154,7 +154,7 @@ Reference-layout rebuild: Super Admin now uses a dedicated office dashboard,
 not the old vertically stacked overview. It has a compact sans-serif welcome,
 six horizontal metrics, a three-column overview row, a second three-column
 work row and a mission banner. The shell uses a navy background, uppercase
-AFAQ book mark and cool-white surfaces. Regional data explicitly remains
+Ninja Society book mark and cool-white surfaces. Regional data explicitly remains
 unconnected; no school counts, student charts or donation totals are fabricated.
 Office history and request lists open the existing protected pages rather than
 pretending to stream records on the home page. Desktop visual capture is
@@ -175,7 +175,7 @@ Reference-inspired office overview: metric icons now have soft circular accents;
 an application-status breakdown and next-step panel sit side by side on wide
 screens and stack on mobile. All chart values come from the overview snapshot.
 Missing/partial data and an empty application set have explicit states, not fake
-percentages. Quick actions and an Afaq mission panel complete the page. No
+percentages. Quick actions and a Ninja Society mission panel complete the page. No
 student, donation, regional or security data was added to the office overview.
 
 Follow-up: task pages now include role-specific guidance for applications,
@@ -186,7 +186,7 @@ remains scrollable. Twenty-four targeted task/layout regression tests passed,
 including enlarged text at 320px and reaching sessions in a 740x320 drawer;
 Flutter analyze reported no issues.
 
-Authenticated platform accounts now enter an Afaq-branded overview with a
+Authenticated platform accounts now enter a platform overview with a
 responsive sidebar (desktop/tablet) or navigation drawer (mobile), instead of
 the old welcome banner and chip-based console navigation.
 
@@ -211,7 +211,7 @@ deployment.
 
 ## Family Onboarding Update (2026-10-09)
 
-Email preparation now includes Afaq-branded HTML/plain-text drafts for family
+Email preparation now includes CYBER LMS HTML/plain-text drafts for family
 approval and school-account password changes, plus a synthetic-data CLI preview.
 The strict payloads reject extra fields such as passwords, receipts and child
 records. Twelve template tests and backend typechecking passed. This is a
@@ -219,10 +219,9 @@ preview-only foundation: no provider, queue or automatic delivery is connected.
 An offline capture CLI now saves synthetic drafts in private files, with atomic
 publication and duplicate/conflict handling. It defaults to disabled, refuses
 production capture and only accepts `.test` email addresses and login hosts.
-All 19 email template/sandbox tests and backend typechecking passed. The planned
-`afaq.africa` domain has not been configured or treated as a verified sender.
-The agreed production layout is now captured in `backend/.env.production.example`:
-apex web, `api.afaq.africa`, `noreply@afaq.africa` and planned support mailbox.
+All 19 email template/sandbox tests and backend typechecking passed. The planned production domain has not been configured or treated as a verified
+sender. The deployment layout is captured in `backend/.env.production.example`;
+its web/API origins, sender and support mailbox remain unverified.
 Email remains disabled, production secrets are empty, and local settings are
 unchanged. This prepares deployment configuration without claiming live hosting.
 An IT-only operational CLI, `npm run deployment:check -- --env-file <file>`, now
@@ -748,7 +747,7 @@ student permanent-deletion policy is separate and has not been changed.
 ## 2026-09-27 - Parent portal: scoped family workspace
 
 - Added a dedicated parent workspace using the supplied navy/gold, white-card
-  references while retaining the established MIF brand. Live pages: Dashboard,
+  references while retaining the established Ninja Society brand. Live pages: Dashboard,
   My Children/profile/current timetable, monthly Attendance, Qur'an Progress,
   School updates, invoice/payment history and Support.
 - Child selection is shared across parent navigation. Child-specific requests

@@ -33,11 +33,11 @@ class _PublicHomeScreenState extends State<PublicHomeScreen> {
     'Home': topKey,
     'Features': featuresKey,
     'About': aboutKey,
-    'Our story': storyKey,
-    'Learning in practice': practiceKey,
-    'Our team': teamKey,
-    'For Schools': schoolsKey,
-    'Partners': partnersKey,
+    'Product direction': storyKey,
+    'Implementation status': practiceKey,
+    'Organization': teamKey,
+    'For Colleges': schoolsKey,
+    'Project information': partnersKey,
     'FAQs': faqKey,
   };
 
@@ -182,7 +182,7 @@ class _HomeHeader extends StatelessWidget {
     'Home',
     'About',
     'Features',
-    'For Schools',
+    'For Colleges',
     'Contact',
   ];
 
@@ -198,7 +198,7 @@ class _HomeHeader extends StatelessWidget {
           children: [
             Expanded(
               child: Semantics(
-                label: 'Afaq home',
+                label: 'Ninja Society home',
                 button: true,
                 child: InkWell(
                   onTap: () => onSection('Home'),
@@ -257,10 +257,10 @@ class _HomeHeader extends StatelessWidget {
                 onSelected: onSection,
                 itemBuilder: (_) => [
                   for (final label in [
-                    'Our story',
-                    'Learning in practice',
-                    'Our team',
-                    'Partners',
+                    'Product direction',
+                    'Implementation status',
+                    'Organization',
+                    'Project information',
                     'FAQs',
                   ])
                     CheckedPopupMenuItem(
@@ -343,11 +343,11 @@ class _HomeHeader extends StatelessWidget {
                     'Home',
                     'Features',
                     'About',
-                    'Our story',
-                    'Learning in practice',
-                    'Our team',
-                    'For Schools',
-                    'Partners',
+                    'Product direction',
+                    'Implementation status',
+                    'Organization',
+                    'For Colleges',
+                    'Project information',
                     'FAQs',
                   ])
                     CheckedPopupMenuItem(
@@ -358,7 +358,7 @@ class _HomeHeader extends StatelessWidget {
                   const PopupMenuDivider(),
                   const PopupMenuItem(
                     value: 'Contact',
-                    child: Text('Contact Afaq'),
+                    child: Text('Contact the project maintainers'),
                   ),
                   const PopupMenuItem(
                     value: 'Get Started',
@@ -409,7 +409,7 @@ class _HomeHero extends StatelessWidget {
                 children: [
                   Container(
                     key: const ValueKey('home-hero-photo'),
-                    padding: const EdgeInsets.all(6),
+                    padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(24),
@@ -422,37 +422,23 @@ class _HomeHero extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: HomePhoto(
-                        aspectRatio: 1100 / 619,
-                        asset: 'assets/home/shared-learning.jpg',
-                        description:
-                            'Learners working together before a Quran session.',
-                      ),
+                    child: Image.asset(
+                      'assets/Ninja Society (NS) logo.webp',
+                      width: 360,
+                      height: 240,
+                      fit: BoxFit.contain,
+                      semanticLabel: 'Ninja Society official logo',
                     ),
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    'Learning together, growing with purpose.',
+                    'CYBER LMS — CyberSecurity Learning Management System',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: publicInk,
                       fontSize: 18,
                       height: 1.5,
                       fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'FAITH AT THE HEART. LEARNING WITHOUT LIMITS.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: publicGold,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.4,
-                      height: 1.6,
                     ),
                   ),
                 ],
@@ -528,12 +514,12 @@ class _HeroMessage extends StatelessWidget {
     builder: (context, constraints) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const EntryEyebrow('ISLAMIC VALUES. MODERN POSSIBILITIES.'),
+        const EntryEyebrow('NINJA SOCIETY PRODUCT'),
         const SizedBox(height: 20),
         Semantics(
           header: true,
           child: Text(
-            'Knowledge that\nshapes brighter\ntomorrows.',
+            'Cybersecurity\nlearning for\ncolleges.',
             style: TextStyle(
               color: publicInk,
               fontFamily: 'NotoSerifDisplay',
@@ -553,7 +539,7 @@ class _HeroMessage extends StatelessWidget {
         Container(width: 76, height: 4, color: publicGold),
         const SizedBox(height: 24),
         const Text(
-          'Rooted in faith. Built for your future.',
+          'A college-focused learning platform in development.',
           style: TextStyle(
             color: publicInk,
             fontSize: 22,
@@ -563,7 +549,7 @@ class _HeroMessage extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         const Text(
-          'Explore Islamic education and practical skills in one connected space for learners, families and teachers.',
+          'The product direction combines college learning workflows with cybersecurity-specific courses and practical labs. Those specialist capabilities are planned.',
           style: TextStyle(color: publicMuted, fontSize: 20, height: 1.65),
         ),
         const SizedBox(height: 30),
@@ -607,7 +593,7 @@ class _HeroMessage extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         const Text(
-          'For curious minds. For every stage of learning.',
+          'Current capabilities and planned work are documented separately.',
           style: TextStyle(color: publicMuted, fontSize: 14, height: 1.6),
         ),
       ],
@@ -634,29 +620,29 @@ class PublicHomeFeatures extends StatelessWidget {
       const features = [
         (
           Icons.menu_book_outlined,
-          "Qur'an Tracking",
-          'Follow memorization and recitation',
+          'Learning foundations',
+          'General courses, lessons and progress modules exist in the current source.',
           Color(0xFF175D88),
           Color(0xFFE0EFF9),
         ),
         (
           Icons.groups_outlined,
-          'Student Management',
-          'Organize and support every learner',
+          'Platform administration',
+          'Account, session and administration foundations are present.',
           Color(0xFF236A50),
           Color(0xFFE2F3EB),
         ),
         (
           Icons.bar_chart_rounded,
-          'Progress Reports',
-          'See growth and celebrate progress',
+          'College and campus scope',
+          'Tenant isolation and campus authorization require further implementation.',
           Color(0xFF8A5D0C),
           Color(0xFFF8EDCF),
         ),
         (
           Icons.favorite_border_rounded,
-          'Community Support',
-          'Connect families and teachers',
+          'Cybersecurity practice',
+          'Cybersecurity courses and labs are planned, not completed.',
           Color(0xFF246A73),
           Color(0xFFDFF2F3),
         ),
@@ -760,7 +746,7 @@ class _AboutSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'A PLACE TO LEARN AND BELONG',
+                  'CYBER LMS PRODUCT',
                   style: TextStyle(
                     color: publicGold,
                     fontSize: 13,
@@ -772,7 +758,7 @@ class _AboutSection extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    'Rooted in values.\nReady for tomorrow.',
+                    'A platform for\ncollege cybersecurity\nlearning.',
                     style: TextStyle(
                       color: publicInk,
                       fontFamily: 'NotoSerifDisplay',
@@ -784,7 +770,7 @@ class _AboutSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 15),
                 const Text(
-                  'From a child\'s first lesson to lifelong study, we bring faith, knowledge and practical skills together.',
+                  'CYBER LMS is being developed for colleges. The current codebase contains general learning foundations; college and cybersecurity workflows remain planned or under validation.',
                   style: TextStyle(
                     color: publicMuted,
                     fontSize: 20,
@@ -815,20 +801,21 @@ class _AboutSection extends StatelessWidget {
               children: [
                 _LearningPath(
                   icon: Icons.menu_book_outlined,
-                  title: 'Faith & understanding',
-                  text: 'Qur\'an, Arabic and Islamic studies.',
+                  title: 'College architecture',
+                  text: 'College-only tenant and campus models are planned.',
                 ),
                 SizedBox(height: 28),
                 _LearningPath(
                   icon: Icons.computer_outlined,
-                  title: 'Skills for today',
-                  text: 'Technology and practical online courses.',
+                  title: 'Cybersecurity learning',
+                  text: 'Cybersecurity-specific courses and labs are planned.',
                 ),
                 SizedBox(height: 28),
                 _LearningPath(
                   icon: Icons.people_outline_rounded,
-                  title: 'A connected community',
-                  text: 'Families and teachers, supporting every step.',
+                  title: 'Current foundation',
+                  text:
+                      'General authentication, learning and reporting modules exist.',
                 ),
               ],
             );

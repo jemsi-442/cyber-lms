@@ -464,7 +464,7 @@ class _PlatformItDashboardState extends State<PlatformItDashboard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text(
-              'AFAQ / IT WORKSPACE',
+              'NINJA SOCIETY / IT WORKSPACE',
               style: TextStyle(
                 color: AfaqDesign.gold,
                 letterSpacing: 1.5,

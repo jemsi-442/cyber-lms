@@ -243,7 +243,7 @@ class _DirectoryState extends State<PlatformMadrasasPage> {
       if (!mounted) return;
       final csv = madrasaDirectoryCsv(result['items'] as List);
       final saved = await (widget.saveCsv ?? files.saveFinanceCsv)(
-        'afaq-madrasas.csv',
+        'cyber-lms-institutions.csv',
         csv,
       );
       if (mounted) {
@@ -481,7 +481,7 @@ class _DirectoryState extends State<PlatformMadrasasPage> {
                         );
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Afaq code copied.')),
+                          const SnackBar(content: Text('College code copied.')),
                         );
                       } catch (_) {
                         if (!context.mounted) return;
@@ -495,7 +495,7 @@ class _DirectoryState extends State<PlatformMadrasasPage> {
                       }
                     },
                     icon: const Icon(Icons.copy_outlined),
-                    label: const Text('Copy Afaq code'),
+                    label: const Text('Copy college code'),
                   ),
                 ],
               ),
@@ -611,7 +611,7 @@ class _DirectoryState extends State<PlatformMadrasasPage> {
                       children: [
                         WorkspaceRecordDetails(
                           fields: [
-                            ('Afaq code', '${r['code']}'),
+                            ('College code', '${r['code']}'),
                             ('Madrasa status', label(r['status'])),
                             if (r['adminEmail'] != null)
                               (
@@ -761,7 +761,7 @@ class _DirectoryState extends State<PlatformMadrasasPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'AFAQ · INSTITUTION WORKSPACE',
+            'NINJA SOCIETY · COLLEGE WORKSPACE',
             style: TextStyle(
               color: AfaqDesign.gold,
               fontWeight: FontWeight.bold,

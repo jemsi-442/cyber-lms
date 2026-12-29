@@ -1,6 +1,6 @@
-# Afaq Flutter App
+# CYBER LMS Flutter Client
 
-This is the only active frontend. It targets web, Android, and iOS and talks to the existing Express API.
+This Flutter client targets web, Android and iOS and communicates with the CYBER LMS Express API. College-specific and cybersecurity-specific workflows remain under development.
 
 ## Run locally
 

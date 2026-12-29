@@ -39,7 +39,7 @@ export class AutoReload {
     }
     if (message.event === 'app.started') {
       this.ready = true;
-      this.report('Afaq auto reload ready. Save a Dart file to update the open app.');
+      this.report('CYBER LMS auto reload ready. Save a Dart file to update the open app.');
       this.flush();
     }
     if (this.inFlight && message.id === this.inFlight) {
@@ -105,7 +105,7 @@ function main() {
   flutter.on('exit', code => { watcher?.close(); reload.close(); lines.close(); process.exitCode = code ?? 0; });
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
-  console.log(`Afaq development preview: http://127.0.0.1:${port}/#/login`);
+  console.log(`CYBER LMS development preview: http://127.0.0.1:${port}/#/login`);
   if (mode === 'debug') {
     console.log('Initial compilation takes time. Later Dart saves use incremental hot reload.');
     console.log('Asset, dependency and web-shell changes require restarting this command.');

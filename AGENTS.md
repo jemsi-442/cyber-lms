@@ -1,6 +1,6 @@
-# Afaq Project Instructions
+# Ninja Society Project Instructions
 
-- Preserve existing Afaq branding, shared UI components, authentication and unrelated modules.
+- Preserve existing Ninja Society branding, shared UI components, authentication and unrelated modules.
 - Enforce permissions on the server, including institution, madrasa, class and student scope. IT and accountant roles do not grant curriculum-edit access.
 - Use synthetic learner data in tests. Never print credentials or real child records.
 - Do not deploy or run production migrations without explicit approval.

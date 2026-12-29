@@ -93,9 +93,8 @@ class LearningPortrait extends StatelessWidget {
   const LearningPortrait({
     super.key,
     this.compact = false,
-    this.asset = 'assets/learning-hero.png',
-    this.description =
-        'Illustration of a young learner studying in a madrasa library',
+    this.asset = 'assets/Ninja Society (NS) logo.webp',
+    this.description = 'Ninja Society official logo for CYBER LMS',
     this.alignment = const Alignment(0.45, -0.3),
   });
   final bool compact;
@@ -130,8 +129,8 @@ class LearningPortrait extends StatelessWidget {
           children: [
             Image.asset(
               asset,
-              fit: BoxFit.cover,
-              alignment: alignment,
+              fit: BoxFit.contain,
+              alignment: Alignment.center,
               semanticLabel: description,
             ),
             const DecoratedBox(

@@ -31,7 +31,7 @@ test('renames only the demo display name and is idempotent', async () => {
   const { db, writes } = fixture();
   assert.equal((await prepareErpDemo(db)).renamed, true);
   assert.equal((await prepareErpDemo(db)).renamed, false);
-  assert.deepEqual(writes, [{ name: 'Afaq Demo Madrasa' }]);
+  assert.deepEqual(writes, [{ name: 'CYBER LMS Demo Institution' }]);
 });
 
 test('preserves customised names and inactive schools', async () => {

@@ -1,13 +1,13 @@
-# Afaq RBAC Matrix
+# Ninja Society RBAC Matrix
 
 Last updated: `2026-12-21`
 
-This document is the intended access reference for the Afaq platform.
+This document is the intended access reference for the Ninja Society platform.
 
 **Flutter route note:** Frontend URL/page tables below include former React routes and intended access boundaries; they are not a complete inventory of current Flutter routes. The active Flutter app uses a shared role-aware workspace shell with role-specific pages and workflows. Backend route and ownership checks remain authoritative; verify current Flutter routing when applying this matrix.
 
 For the future online learning platform, protected media direction, and free-vs-paid content architecture, see [LMS_CONTENT_BLUEPRINT.md](LMS_CONTENT_BLUEPRINT.md).
-For the read-only authorization, payment and student/class remediation plan and governance decisions, see [AFAQ RBAC Remediation Blueprint](docs/AFAQ_RBAC_REMEDIATION_BLUEPRINT.md).
+For the read-only authorization, payment and student/class remediation plan and governance decisions, see [CYBER LMS RBAC Remediation Blueprint](docs/CYBER_LMS_RBAC_REMEDIATION_BLUEPRINT.md).
 
 It defines:
 
@@ -129,11 +129,11 @@ Why this is cleaner:
 
 ### Product decisions
 
-- Every school, madrasa, or college using AFAQ LMS has its own separate
+- Every school, madrasa, or college using CYBER LMS has its own separate
   `Organization` tenant. One Organization represents exactly one institution
   and exactly one type: `SCHOOL`, `MADRASA`, or `COLLEGE`.
 - Independent institutions must not share an Organization or mix institution
-  types. AFAQ is the LMS platform provider and governance owner, not an
+  types. Ninja Society is the LMS platform provider and governance owner, not an
   institution tenant.
 - `Organization -> Branch` remains the hierarchy starting point. Branches,
   campuses, or institutional units belong to their Organization where
@@ -159,8 +159,8 @@ Why this is cleaner:
 | `ACCOUNTANT` | Assigned branch finance | Explicitly assigned madrasa finance | Explicitly assigned college finance | Explicit financial assignment; never null-branch implied global access |
 | `PARENT` | Own verified linked learners | Own verified linked learners | Own verified linked learners | Organization plus verified guardian-child relationship |
 | `LEARNER` | Own learner records | Own learner records | Own learner records | Institution/student ownership or explicitly approved independent learner context |
-| `SUPER_ADMIN` | AFAQ education/institution governance | Same | Same | Platform scope and explicit permission mapping |
-| `IT_SECURITY` | AFAQ technical/security governance | Same | Same | Platform technical/security scope only |
+| `SUPER_ADMIN` | Ninja Society education/institution governance | Same | Same | Platform scope and explicit permission mapping |
+| `IT_SECURITY` | Ninja Society technical/security governance | Same | Same | Platform technical/security scope only |
 
 This is a responsibility boundary, not proof that each cell is implemented or
 that every role receives every listed capability. IT_SECURITY does not gain
@@ -313,7 +313,7 @@ grant unrelated permissions.
 No assignment authority follows merely from a platform role name; an explicit
 permission and server-side enforcement path are required. The full authority
 matrix and permission gaps are recorded in the Phase 13 section of
-[`AFAQ_RBAC_REMEDIATION_BLUEPRINT.md`](docs/AFAQ_RBAC_REMEDIATION_BLUEPRINT.md).
+[`CYBER_LMS_RBAC_REMEDIATION_BLUEPRINT.md`](docs/CYBER_LMS_RBAC_REMEDIATION_BLUEPRINT.md).
 Accountant assignments remain independent of ADMIN scopes. The current
 invitation route is IT_SECURITY-gated, but invitation delivery authority is
 not itself an approved ADMIN scope permission.
@@ -344,7 +344,7 @@ ACCOUNTANT but not ADMIN; report scope applies branch enforcement to TEACHER,
 not ADMIN; user creation passes actor branch and Organization only; and the
 first-admin invitation creates ADMIN without explicit scope. Exact evidence is
 listed in Phase 10 of
-[`AFAQ_RBAC_REMEDIATION_BLUEPRINT.md`](docs/AFAQ_RBAC_REMEDIATION_BLUEPRINT.md).
+[`CYBER_LMS_RBAC_REMEDIATION_BLUEPRINT.md`](docs/CYBER_LMS_RBAC_REMEDIATION_BLUEPRINT.md).
 
 Required regression tests, using an explicitly isolated disposable database,
 must cover both scopes across all listed domains; same-tenant foreign branch
@@ -360,7 +360,7 @@ invitation issuance; Super Admin control over IT Security account disable/
 restore; restricted access for unresolved legacy ADMINs; and accountant
 assignment cardinality/scope. Final invitation delivery ownership also remains
 distinct from the confirmed Super Admin scope approval. See the Phase 13 authority and open-decision
-sections in [`AFAQ_RBAC_REMEDIATION_BLUEPRINT.md`](docs/AFAQ_RBAC_REMEDIATION_BLUEPRINT.md).
+sections in [`CYBER_LMS_RBAC_REMEDIATION_BLUEPRINT.md`](docs/CYBER_LMS_RBAC_REMEDIATION_BLUEPRINT.md).
 
 ## 2. Access Rules
 

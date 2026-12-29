@@ -5,38 +5,42 @@ import 'package:mif_app/src/foundation_ui.dart';
 import 'package:mif_app/src/public_shell.dart';
 
 void main() {
-  testWidgets('compact mark preserves Afaq identity without a wordmark', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: SizedBox(
-            width: 76,
-            height: 76,
-            child: PublicBrand(compact: true, markOnly: true),
+  testWidgets(
+    'compact mark preserves Ninja Society identity without a wordmark',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 76,
+              height: 76,
+              child: PublicBrand(compact: true, markOnly: true),
+            ),
           ),
         ),
-      ),
-    );
-    expect(find.text('Afaq'), findsNothing);
-    expect(find.bySemanticsLabel('Afaq'), findsOneWidget);
-    expect(find.byIcon(Icons.school_outlined), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      );
+      expect(find.text('Ninja Society'), findsNothing);
+      expect(
+        find.bySemanticsLabel('Ninja Society official logo'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.school_outlined), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   test('public brand uses the shared app name', () {
-    expect(appBrandName, 'Afaq');
+    expect(appBrandName, 'Ninja Society');
     expect(publicBrandName, appBrandName);
   });
 
-  testWidgets('shared brand marks display Afaq', (tester) async {
+  testWidgets('shared brand marks display Ninja Society', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(body: Column(children: [BrandMark(), PublicBrand()])),
       ),
     );
-    expect(find.text('Afaq'), findsNWidgets(2));
+    expect(find.text('Ninja Society'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 }

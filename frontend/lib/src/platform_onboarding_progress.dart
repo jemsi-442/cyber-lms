@@ -237,7 +237,7 @@ class PlatformOnboardingProgress extends StatelessWidget {
         child: WorkspaceRecordDetails(
           fields: [
             ('Madrasa', '${data['schoolName']}'),
-            ('Afaq code', '${data['requestedCode'] ?? 'Not recorded'}'),
+            ('College code', '${data['requestedCode'] ?? 'Not recorded'}'),
             ('Current stage', stageLabel),
           ],
         ),

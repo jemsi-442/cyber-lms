@@ -43,7 +43,7 @@ describe('IT audit PDF export', () => {
       metadata: expect.objectContaining({ count: 1, eventIds: ['event'] }),
     }) });
     expect(Buffer.from(result.base64, 'base64').toString()).toBe('%PDF-test');
-    expect(result.fileName).toMatch(/^afaq-audit-\d{4}-\d{2}-\d{2}\.pdf$/);
+    expect(result.fileName).toMatch(/^cyber-lms-audit-\d{4}-\d{2}-\d{2}\.pdf$/);
   });
   it.each(['SUPER_ADMIN', 'ADMIN', 'TEACHER', 'ACCOUNTANT', 'PARENT'])('rejects %s', async role => {
     const { tx, service } = fixture(role);

@@ -8,7 +8,7 @@ Organization: **Ninja Society**
 Product: **CYBER LMS**  
 Official website: [ninjasociety.site](https://ninjasociety.site)
 
-CYBER LMS is intended to become a cybersecurity learning platform for colleges, with a multi-college SaaS operating model. This repository is an early product transition built on an AFAQ school and learning system codebase. Its current database, API and interface still contain school and madrasa concepts. Cybersecurity-specific courses, labs and practice environments are product goals; they are not represented as completed features here.
+CYBER LMS is a cybersecurity learning platform in development for colleges, with a multi-college SaaS operating model. Its current database, API and interface include school-oriented concepts. Cybersecurity-specific courses, labs and practice environments are product goals; they are not represented as completed features here.
 
 ## Product vision
 
@@ -69,7 +69,7 @@ Backend module directories include:
 - Finance, invoices, payments and fundraising
 - Reports, student reports and public inquiries
 
-These are AFAQ-derived school and learning foundations. They require product, data-model, scope and licensing review before being treated as CYBER college functionality.
+These are existing school and learning foundations. They require product, data-model, scope and licensing review before being treated as CYBER college functionality.
 
 ## Technology stack
 
@@ -86,7 +86,7 @@ The backend and frontend are separate package projects. There is no root JavaScr
 
 The Express API owns authentication, domain rules and persistence. Prisma maps backend models to MariaDB. Redis and BullMQ support queued work. The Flutter application calls the API for web and mobile workflows.
 
-Existing integrations and AFAQ-specific services must be reviewed and replaced or independently configured before CYBER use. This repository does not prove that external providers, storage, domains or runtime infrastructure are independent.
+Existing integrations and service configurations must be reviewed and independently configured for CYBER LMS. This repository does not prove that external providers, storage, domains or runtime infrastructure are ready for production use.
 
 ## Security and tenant isolation
 
@@ -155,11 +155,11 @@ Some backend integration tests and smoke scripts need MariaDB, Redis or a dispos
         scripts/    Root development and release helpers
         .github/    GitHub workflows
 
-The codebase still contains AFAQ names and school/madrasa-oriented modules. Their presence records source lineage and does not mean those concepts are part of the final CYBER product.
+The codebase includes school and madrasa-oriented modules. Their presence does not mean that college-specific workflows are complete.
 
 ## Roadmap
 
-1. Establish the independent CYBER repository and review source, asset and license scope.
+1. Complete the source, asset and license review.
 2. Define separate platform infrastructure and secret ownership.
 3. Specify College-only tenancy, Campus membership and server authorization.
 4. Design college academic models and data migration dependencies.
@@ -177,4 +177,4 @@ No repository-wide license file is currently present. Public visibility does not
 
 ## Project status
 
-This is a development repository for a planned cybersecurity learning product. The current implementation is an AFAQ-derived school and learning platform foundation. College-only tenancy, full campus isolation and cybersecurity-specific learning features remain planned or require further verification. No production readiness claim is made.
+This is the development repository for CYBER LMS. The current implementation includes school-oriented learning foundations. College-only tenancy, full campus isolation and cybersecurity-specific learning features remain planned or require further verification. No production readiness claim is made.

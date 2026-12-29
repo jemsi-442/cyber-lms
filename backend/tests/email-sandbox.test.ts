@@ -44,7 +44,7 @@ describe("offline email sandbox", () => {
     expect((await lstat(result.path)).mode & 0o777).toBe(0o600);
     const body = JSON.parse(await readFile(result.path, "utf8"));
     expect(body.sent).toBe(false);
-    expect(body.html).toContain("Afaq");
+    expect(body.html).toContain("CYBER LMS");
     expect(await readdir(config.EMAIL_CAPTURE_DIR!)).toHaveLength(1);
   });
   it("rejects key reuse for changed messages without overwriting", async () => {

@@ -316,7 +316,7 @@ is tracked. The older backend commit included .env: ignoring it now does not
 erase historical copies. Rotate credentials if that history was ever shared;
 any history rewrite needs a separately agreed procedure.
 
-## Afaq Platform Governance: Foundation (7 October 2026)
+## Ninja Society Platform Governance: Foundation (7 October 2026)
 
 Current sign-in policy: school users use their usual identifier and password;
 With the server explicitly configured as `NODE_ENV=development`, Super Admin
@@ -1421,7 +1421,7 @@ verifying its sender domain. Do not paste SMTP passwords or API keys into chat.
 
 ## Family Email Preview (2026-10-09)
 
-From `backend`, inspect the Afaq notification drafts without sending email or
+From `backend`, inspect the Ninja Society notification drafts without sending email or
 reading account data:
 
 ```bash
@@ -1447,7 +1447,7 @@ keep passwords, receipts and message bodies out of logs. Do not call an email
 provider from inside an approval database transaction. Email setup remains an IT
 responsibility, not a Super Admin setting.
 
-### Afaq Deployment Target
+### Ninja Society Deployment Target
 
 IT can run the offline configuration preflight from `backend`:
 
@@ -1465,12 +1465,11 @@ means invalid CLI usage or an unreadable configuration file. Complete every
 `MANUAL` item separately, including provider setup and verified email recipients.
 Secret length/format checks cannot prove randomness: generate secrets securely.
 
-Use `.env.production.example` as the configuration reference for the agreed
-domain layout: frontend `https://afaq.africa`, API `https://api.afaq.africa`,
-sender `noreply@afaq.africa`, and planned support mailbox `support@afaq.africa`.
-These are deployment targets, not proof of domain ownership, working DNS,
-mailbox creation or email delivery. The support address is reserved configuration;
-it is not wired to the application's support UI or API yet.
+Use `https://ninjasociety.site` as the verified public organization domain. No
+production API endpoint, sender mailbox or support mailbox is confirmed by this
+repository. Populate those settings only from approved deployment configuration.
+The preflight currently includes deployment-specific values that require a
+separately authorized infrastructure migration before production use.
 
 The template deliberately leaves secrets, database URLs and the public school
 code empty, so it cannot start against a guessed database or school. Configure
@@ -1478,10 +1477,11 @@ them in the deployment environment. Do not replace the local development `.env`.
 Only the exact apex web origin is allowed; add `www` explicitly if it will be
 served, or redirect it to the apex at the hosting layer.
 
-Build the future production web client from `frontend` with:
+Build the future production web client from `frontend` with an API endpoint
+supplied by approved deployment configuration:
 
 ```bash
-flutter build web --dart-define=API_BASE_URL=https://api.afaq.africa
+flutter build web --dart-define=API_BASE_URL="$API_BASE_URL"
 ```
 
 Do not publish or switch local clients to this API until DNS, HTTPS and the API
@@ -1493,12 +1493,12 @@ invented by this configuration.
 
 ### Running Offline Capture
 
-`afaq.africa` is a planned domain, not a verified sender. There is no DNS or
-provider integration yet. Use only synthetic data in the CLI sandbox:
+Use only synthetic data in the CLI sandbox; do not treat this preview as a
+configured CYBER LMS production sender:
 
 ```bash
 # Run from backend. mktemp creates a private directory for this preview session.
-export EMAIL_CAPTURE_DIR="$(mktemp -d /tmp/afaq-email-preview-XXXXXX)"
+export EMAIL_CAPTURE_DIR="$(mktemp -d /tmp/cyber-lms-email-preview-XXXXXX)"
 export EMAIL_MODE=capture
 export EMAIL_FROM=noreply@example.test
 export EMAIL_LOGIN_URL=https://example.test/#/login
@@ -1555,7 +1555,7 @@ as part of implementation; tests mock the transport.
 The adapter requires TLS and certificate validation, uses bounded timeouts, and
 disables file/URL content fetching and protocol logging, following the
 [Nodemailer SMTP documentation](https://nodemailer.com/smtp).
-Only strict Afaq template payloads are accepted; arbitrary MIME, attachments and
+Only strict Ninja Society template payloads are accepted; arbitrary MIME, attachments and
 raw messages are not forwarded. The eventual worker must load matching recipient
 verification from trusted storage, never from a request-supplied flag. Family
 application approval alone is not email ownership verification.
@@ -1967,8 +1967,7 @@ Local database integration check (synthetic changes rolled back, no sends):
 
 ### Shared report branding and export coverage
 
-PDFs embed the real Afaq logo derived from `frontend/assets/3.svg`; see
-`backend/assets/branding/README.md` for regeneration. Keep backend assets in
+PDFs embed a raster conversion of the approved Ninja Society logo from `frontend/assets/Ninja Society (NS) logo.webp`; see `backend/assets/branding/README.md`. Keep backend assets in
 deployment packages. Student learning PDFs, funds summaries and the new
 tabular exports share navy/gold branding with repeating headers and footers.
 
@@ -1983,7 +1982,7 @@ search/status/channel/invoice filters are applied server-side. Attendance uses
 the selected class/day plus name/status filters; it exports saved attendance
 only, not unmarked students or another class's records. CSV exports keep the
 same filtering rules. Uploaded lesson documents remain original files and are
-not rewritten as Afaq reports.
+not rewritten as Ninja Society reports.
 
 - `/api/reports/students/pdf`
 - `/api/reports/payments/pdf`
@@ -1999,7 +1998,7 @@ the existing shared download adapter; this change does not claim native support.
 
 `GET /api/platform/funds/pdf?month=2026-10&currency=TZS&page=1` returns
 the same permission-checked snapshot as the funds overview, rendered as an
-Afaq navy/gold A4 PDF (base64 and filename). The web dashboard offers Download
+Ninja Society navy/gold A4 PDF (base64 and filename). The web dashboard offers Download
 PDF alongside CSV. Summary totals cover the selected month; the detail table
 contains only the requested directory page and explicitly states that scope.
 No donor contact data is exported. Headers and page-number footers repeat.
@@ -2012,8 +2011,7 @@ backend. It writes `/tmp/afaq-financial-summary-preview.pdf` without DB access.
 
 Both donor-message workers support `SMS_PROVIDER=meseji` or
 `SMS_PROVIDER=rodsms`. Meseji remains the existing default. For RodSMS, set
-`RODSMS_API_KEY` in the private backend `.env` and keep
-`RODSMS_SENDER_ID="AFAQ"` (uppercase, approved in the RodSMS account).
+`RODSMS_API_KEY` in the private backend `.env` and use the sender ID approved in the RodSMS account. Do not copy a template value into production.
 Restart the backend after changing provider or credentials. Never put keys in
 Flutter, example files, or Git.
 
@@ -2094,7 +2092,7 @@ history; other dashboard screens have not yet been migrated.
 
 Superadmin navigation now includes Institutional Reports. Select a month,
 madrasa scope and sections, preview the source-record summary, then generate
-a persisted draft. Recent reports download the saved snapshot as an Afaq-branded
+a persisted draft. Recent reports download the saved snapshot with CYBER LMS branding
 PDF; they do not silently query newer classroom data. Generation has a stable
 request ID for safe retries and records an audit event. All endpoints recheck
 the active platform account and the superadmin-only `institution.reports.manage`
@@ -2325,7 +2323,7 @@ message delivery or production deployment was performed for this checkpoint.
 
 ### IT audit PDF export
 
-Audit Logs now offers the shared Afaq-branded PDF download in the web portal.
+Audit Logs now offers the shared branded PDF download in the web portal.
 It exports only the current page's visible search results (1 to 20 event IDs),
 not every event matching the server filters. Date/action/role filters determine
 the page, and local search narrows the selection. Loading, failed and empty

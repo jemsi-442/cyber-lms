@@ -7,11 +7,11 @@ export function productionPreflight(environment: Record<string, string | undefin
     checks.push({ id, status: valid ? "PASS" : "BLOCKED", message });
   };
   check("production-mode", environment.NODE_ENV === "production", "NODE_ENV must be production.");
-  check("api-origin", environment.APP_BASE_URL === "https://api.afaq.africa", "APP_BASE_URL must match the agreed Afaq HTTPS API origin.");
+  check("api-origin", environment.APP_BASE_URL === "https://api.afaq.africa", "APP_BASE_URL must match the configured HTTPS API origin.");
   const origins = (environment.WEB_APP_ORIGINS ?? "").split(",").map(s => s.trim()).filter(Boolean);
   check("web-origins", origins.includes("https://afaq.africa") && origins.every(
     origin => ["https://afaq.africa", "https://www.afaq.africa"].includes(origin)),
-  "Browser origins must include the Afaq apex and contain only approved HTTPS origins.");
+  "Browser origins must match the approved HTTPS web origins.");
   check("school-code", /^[a-zA-Z0-9_-]+$/.test(environment.PUBLIC_SITE_ORG_CODE ?? "") &&
     !/^(demo|test|example)(-|$)/i.test(environment.PUBLIC_SITE_ORG_CODE ?? ""),
   "Set the intended real public school code; its existence requires a separate database check.");
@@ -38,9 +38,9 @@ export function productionPreflight(environment: Record<string, string | undefin
   }
   check("payments-not-mocked", environment.SNIPPE_MOCK_MODE === "false", "Payment mock mode must explicitly be disabled.");
   check("email-disabled", environment.EMAIL_MODE === "disabled", "Automatic email must remain disabled until durable delivery and verified recipients are integrated.");
-  check("email-sender", environment.EMAIL_FROM === "noreply@afaq.africa", "Use the planned Afaq sender address; this does not verify the mailbox.");
-  check("email-login", environment.EMAIL_LOGIN_URL === "https://afaq.africa/#/login", "Email login links must point to the agreed Afaq login page.");
-  check("support-address", environment.EMAIL_SUPPORT_ADDRESS === "support@afaq.africa", "Reserve the planned Afaq support address; application integration remains pending.");
+  check("email-sender", environment.EMAIL_FROM === "noreply@afaq.africa", "Use the configured sender address; this does not verify the mailbox.");
+  check("email-login", environment.EMAIL_LOGIN_URL === "https://afaq.africa/#/login", "Email login links must point to the configured login page.");
+  check("support-address", environment.EMAIL_SUPPORT_ADDRESS === "support@afaq.africa", "The configured support address remains subject to provider and mailbox verification.");
 
   for (const [id, message] of [
     ["domain-and-tls", "Verify domain ownership, DNS, HTTPS certificates and reverse-proxy routing for web and API."],

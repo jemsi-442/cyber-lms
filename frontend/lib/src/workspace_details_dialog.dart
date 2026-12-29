@@ -271,7 +271,7 @@ class WorkspaceDetailsDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) => WorkspaceFormDialog(
     title: Text(title),
-    eyebrow: 'AFAQ / RECORD DETAILS',
+    eyebrow: 'NINJA SOCIETY / RECORD DETAILS',
     icon: icon,
     content: SizedBox(
       width: 600,

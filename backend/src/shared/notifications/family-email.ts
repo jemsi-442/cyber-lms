@@ -30,7 +30,7 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character => ({
 export function buildFamilyEmail(raw: FamilyEmailInput): EmailDraft {
   const input = notification.parse(raw);
   const approved = input.kind === "FAMILY_APPROVED";
-  const subject = approved ? "Afaq | Your family account is ready" : "Afaq | Your password was changed";
+  const subject = approved ? "CYBER LMS | Your account is ready" : "CYBER LMS | Your password was changed";
   const paragraphs = [
     `${input.fullName},`,
     approved
@@ -39,11 +39,11 @@ export function buildFamilyEmail(raw: FamilyEmailInput): EmailDraft {
     approved
       ? "Sign in using your family number and the password you chose. Your school office manages which children are linked to your account."
       : "If you did not request this change, contact your school office immediately using its known contact details.",
-    "Never share your password. Afaq will not ask you to send it by email.",
+    "Never share your password. Ninja Society will not ask you to send it by email.",
   ];
   return {
     to: input.recipient, subject,
-    text: `${paragraphs.join("\n\n")}\n\nSign in: ${input.loginUrl}\n\nAfaq | Family access`,
-    html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(subject)}</title></head><body style="margin:0;background:#f6f4ef;color:#102e42;font-family:Georgia,serif"><main style="max-width:580px;margin:24px auto;padding:32px;background:#fff;border-top:6px solid #b48b30"><h1>Afaq</h1><h2>${approved ? "Your family account is ready" : "Password changed"}</h2>${paragraphs.map(p => `<p style="line-height:1.7">${escapeHtml(p)}</p>`).join("")}<p><a style="color:#102e42" href="${escapeHtml(input.loginUrl)}">Sign in to Afaq</a></p><hr><p>Family access &middot; Afaq</p></main></body></html>`,
+    text: `${paragraphs.join("\n\n")}\n\nSign in: ${input.loginUrl}\n\nCYBER LMS | Family access`,
+    html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(subject)}</title></head><body style="margin:0;background:#f6f4ef;color:#102e42;font-family:Georgia,serif"><main style="max-width:580px;margin:24px auto;padding:32px;background:#fff;border-top:6px solid #b48b30"><h1>CYBER LMS</h1><h2>${approved ? "Your family account is ready" : "Password changed"}</h2>${paragraphs.map(p => `<p style="line-height:1.7">${escapeHtml(p)}</p>`).join("")}<p><a style="color:#102e42" href="${escapeHtml(input.loginUrl)}">Sign in to CYBER LMS</a></p><hr><p>Family access &middot; Ninja Society</p></main></body></html>`,
   };
 }

@@ -188,7 +188,7 @@ class _ParentSchoolUpdatesState extends State<ParentSchoolUpdates> {
             (
               6,
               'Support',
-              'Get help with Afaq',
+              'Get help with CYBER LMS through the official GitHub repository',
               Icons.headset_mic_outlined,
               lavender,
             ),

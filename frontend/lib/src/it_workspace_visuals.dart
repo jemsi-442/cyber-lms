@@ -46,7 +46,7 @@ class ItPageHeading extends StatelessWidget {
           border: Border.all(color: const Color(0xFFE5D4AB)),
         ),
         child: const Text(
-          'AFAQ / IT WORKSPACE',
+          'NINJA SOCIETY / IT WORKSPACE',
           style: TextStyle(
             color: AfaqDesign.actionGold,
             fontWeight: FontWeight.w800,

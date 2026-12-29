@@ -5,7 +5,7 @@
   const retry = document.getElementById('startup-retry');
   let finished = false;
   let failed = false;
-  const messages = ['Preparing Afaq for you.', 'Starting your display.', 'Opening your workspace.'];
+  const messages = ['Preparing CYBER LMS for you.', 'Starting your display.', 'Opening your workspace.'];
   function stage(index) {
     if (finished || failed) return;
     description.textContent = messages[index];
@@ -21,7 +21,7 @@
     failed = true;
     root.dataset.state = 'error';
     root.setAttribute('aria-busy', 'false');
-    title.textContent = navigator.onLine === false ? 'You appear to be offline' : 'Afaq could not finish opening';
+    title.textContent = navigator.onLine === false ? 'You appear to be offline' : 'CYBER LMS could not finish opening';
     description.textContent = navigator.onLine === false
       ? 'Check your connection, then try again.'
       : 'The app is taking longer than expected. Check your connection or try again.';

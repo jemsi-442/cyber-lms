@@ -57,7 +57,7 @@ describe("platform HTTP boundary", () => {
     expect(response.status).toBe(200);
     expect(response.headers['cache-control']).toBe('no-store');
     expect(response.body.success).toBe(true);
-    expect(response.body.data.fileName).toMatch(/^afaq-audit-.*\.pdf$/);
+    expect(response.body.data.fileName).toMatch(/^cyber-lms-audit-.*\.pdf$/);
     const pdf = Buffer.from(response.body.data.base64, 'base64');
     expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
     expect(pdf.length).toBeGreaterThan(1000);

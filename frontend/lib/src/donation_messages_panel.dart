@@ -176,7 +176,7 @@ class _MessagesState extends State<DonationMessagesPanel> {
             _notice(
               Icons.chat_bubble_outline,
               'Thank-you message preview',
-              'Afaq: Asante kwa mchango wako wa TZS 50,000.00. Kumbukumbu: DEMO-RECEIPT-001.',
+              'Ninja Society: Asante kwa mchango wako wa TZS 50,000.00. Kumbukumbu: DEMO-RECEIPT-001.',
               const Color(0xfff6f8fa),
             ),
             const SizedBox(height: 20),

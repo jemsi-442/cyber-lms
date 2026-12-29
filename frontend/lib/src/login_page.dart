@@ -42,7 +42,9 @@ class _LoginScreenState extends State<LoginScreen> {
     final success = await widget.state.signIn(
       loginController.text,
       passwordController.text,
-      code: platformLogin && codeController.text.isNotEmpty ? codeController.text.trim() : null,
+      code: platformLogin && codeController.text.isNotEmpty
+          ? codeController.text.trim()
+          : null,
     );
     if (success && mounted) {
       TextInput.finishAutofillContext();
@@ -60,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const EntryEyebrow('WELCOME TO AFAQ'),
+            const EntryEyebrow('WELCOME TO CYBER LMS'),
             const SizedBox(height: 12),
             const Text(
               'Welcome Back',
@@ -75,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: 10),
             const Text(
-              'Sign in to your Afaq account to continue.',
+              'Sign in to your CYBER LMS account to continue.',
               style: TextStyle(color: publicMuted, fontSize: 16, height: 1.5),
             ),
             const SizedBox(height: 28),
@@ -158,7 +160,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: codeController,
                 decoration: const InputDecoration(
                   labelText: 'Authenticator code',
-                  helperText: 'Required in production. Leave blank for development.',
+                  helperText:
+                      'Required in production. Leave blank for development.',
                 ),
                 autofillHints: const [AutofillHints.oneTimeCode],
                 keyboardType: TextInputType.number,
@@ -166,8 +169,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(6),
                 ],
-                validator: (v) =>
-                    (v ?? '').isEmpty || v?.length == 6 ? null : 'Enter your six-digit code.',
+                validator: (v) => (v ?? '').isEmpty || v?.length == 6
+                    ? null
+                    : 'Enter your six-digit code.',
                 onFieldSubmitted: (_) => submit(),
               ),
             const SizedBox(height: 6),
@@ -200,7 +204,9 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 24),
             const Divider(color: publicBorder, height: 1),
             TextButton.icon(
-              onPressed: widget.state.busy ? null : () => widget.onNavigate('/activate-learner'),
+              onPressed: widget.state.busy
+                  ? null
+                  : () => widget.onNavigate('/activate-learner'),
               icon: const Icon(Icons.school_outlined),
               label: const Text('Activate school account'),
             ),

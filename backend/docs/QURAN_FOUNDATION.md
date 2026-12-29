@@ -174,5 +174,5 @@ and the Google `notranslate` meta tag. App-managed language selection is separat
 these hints cannot guarantee that every browser extension respects them.
 This is not a complete Quran Reader. Audio,
 translations, resource attribution, permitted offline caching, and access for
-other Afaq roles are still pending. Content availability must not be treated as
+other Ninja Society roles are still pending. Content availability must not be treated as
 student achievement. Reading must not automatically create teacher observations.

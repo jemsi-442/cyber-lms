@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'brand.dart';
 
 const publicInk = Color(0xFF092136);
-// Dominant navy sampled from assets/mif-logo.png.
+// CYBER LMS uses a navy, gold and white interface palette.
 const publicBrandBlue = Color(0xFF011F3D);
 const publicHeaderAccent = Color(0xFFE5BD67);
 const publicGold = Color(0xFFA87722);

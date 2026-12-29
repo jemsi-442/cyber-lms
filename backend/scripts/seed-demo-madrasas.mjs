@@ -8,7 +8,7 @@ export async function demoMadrasaLocations() {
   const catalog = JSON.parse(await readFile(new URL('../src/modules/platform/tanzania-villages.json', import.meta.url), 'utf8'));
   return catalog.entries.map(({ region, district, ward, village }) => ({
     code: `demo-location-${village.toLowerCase()}`,
-    name: `Afaq ${village} (Demo)`,
+    name: `CYBER LMS ${village} (Demo)`,
     location: { country: 'Tanzania', region, district, ward, village },
   }));
 }

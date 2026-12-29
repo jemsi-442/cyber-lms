@@ -74,7 +74,7 @@ void main() {
         await tester.tap(find.text('Save draft'));
         await tester.pumpAndSettle();
         expect(find.text('Enter a subject name'), findsOneWidget);
-        expect(find.text('AFAQ / WORKSPACE'), findsOneWidget);
+        expect(find.text('NINJA SOCIETY / WORKSPACE'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

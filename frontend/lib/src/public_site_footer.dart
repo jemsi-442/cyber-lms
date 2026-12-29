@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'design_tokens.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'public_shell.dart';
@@ -26,11 +24,11 @@ class PublicSiteFooter extends StatelessWidget {
                   builder: (context, constraints) {
                     final largeText =
                         MediaQuery.textScalerOf(context).scale(16) >= 25;
-                    const introduction = Column(
+                    final introduction = Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                      children: const [
                         Text(
-                          'For schools. For families.\nFor the future.',
+                          'Cybersecurity learning for colleges.',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 24,
@@ -40,7 +38,7 @@ class PublicSiteFooter extends StatelessWidget {
                         ),
                         SizedBox(height: 12),
                         Text(
-                          'Faith, knowledge and a community that grows together.',
+                          'CYBER LMS is a Ninja Society product in development. Review the current project status and contact maintainers through the official repository.',
                           style: TextStyle(
                             color: Color(0xFFBCCBDC),
                             fontSize: 16,
@@ -48,16 +46,13 @@ class PublicSiteFooter extends StatelessWidget {
                           ),
                         ),
                         SizedBox(height: 20),
-                        _WhatsAppContact(phone: '+255715735335'),
-                        _WhatsAppContact(phone: '+255683186987'),
-                        SizedBox(height: 12),
-                        _InstagramIcon(),
+                        _RepositoryLink(),
                       ],
                     );
                     final support = _FooterLinks(
                       title: 'Support',
                       links: const [
-                        ('Contact Office', '/contact'),
+                        ('Contact maintainers', '/contact'),
                         ('Parent Access', '/parent-access'),
                         ('Help Signing In', '/forgot-password'),
                       ],
@@ -116,104 +111,22 @@ class PublicSiteFooter extends StatelessWidget {
   );
 }
 
-class _InstagramIcon extends StatelessWidget {
-  const _InstagramIcon();
+class _RepositoryLink extends StatelessWidget {
+  const _RepositoryLink();
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 52,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: const Color(0xFF123652),
-        shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFF52708B)),
-      ),
-      child: const IconButton(
-        key: ValueKey('footer-instagram'),
-        tooltip: 'Instagram link coming soon',
-        onPressed: null,
-        disabledColor: Color(0xFFD3E0ED),
-        icon: FaIcon(FontAwesomeIcons.instagram, size: 30),
-      ),
+  Widget build(BuildContext context) => TextButton.icon(
+    key: const ValueKey('footer-project-repository'),
+    onPressed: () => launchUrl(
+      Uri.parse('https://github.com/jemsi-442/cyber-lms'),
+      mode: LaunchMode.externalApplication,
+      webOnlyWindowName: '_blank',
     ),
-  );
-}
-
-class _WhatsAppContact extends StatelessWidget {
-  const _WhatsAppContact({required this.phone});
-
-  final String phone;
-
-  Future<void> _openWhatsApp(BuildContext context) async {
-    var opened = false;
-    try {
-      opened = await launchUrl(
-        Uri.https('wa.me', phone.substring(1)),
-        mode: LaunchMode.externalApplication,
-        webOnlyWindowName: '_blank',
-      );
-    } on Exception {
-      opened = false;
-    }
-    if (!opened && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          duration: const Duration(seconds: 8),
-          content: Text(
-            'Could not open WhatsApp. Copy $phone and contact us directly.',
-          ),
-          action: SnackBarAction(
-            label: 'Copy number',
-            onPressed: () async {
-              var copied = false;
-              try {
-                await Clipboard.setData(ClipboardData(text: phone));
-                copied = true;
-              } on PlatformException {
-                copied = false;
-              }
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    copied
-                        ? 'Phone number copied.'
-                        : 'Could not copy. Select the number in the footer to copy it manually.',
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      IconButton(
-        key: ValueKey('footer-whatsapp-$phone'),
-        tooltip: 'Chat on WhatsApp: $phone',
-        onPressed: () => _openWhatsApp(context),
-        style: IconButton.styleFrom(
-          foregroundColor: const Color(0xFF65DB98),
-          minimumSize: const Size(52, 52),
-        ),
-        icon: const FaIcon(FontAwesomeIcons.whatsapp, size: 30),
-      ),
-      const SizedBox(width: 10),
-      Flexible(
-        child: SelectableText(
-          phone,
-          style: const TextStyle(
-            color: Color(0xFFE3EAF2),
-            fontSize: 17,
-            height: 1.5,
-          ),
-        ),
-      ),
-    ],
+    icon: const Icon(Icons.open_in_new, color: Colors.white),
+    label: const Text(
+      'Official GitHub repository',
+      style: TextStyle(color: Colors.white),
+    ),
   );
 }
 

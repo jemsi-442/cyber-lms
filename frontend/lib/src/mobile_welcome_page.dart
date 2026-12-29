@@ -38,7 +38,7 @@ class MobileWelcomeScreen extends StatelessWidget {
                                   child: PublicBrand(compact: true),
                                 ),
                                 IconButton.outlined(
-                                  tooltip: 'Contact office',
+                                  tooltip: 'Contact project maintainers',
                                   onPressed: () => onNavigate('/contact'),
                                   icon: const Icon(
                                     Icons.help_outline_rounded,

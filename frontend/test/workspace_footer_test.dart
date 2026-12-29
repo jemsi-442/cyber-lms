@@ -26,7 +26,9 @@ void main() {
       );
       expect(find.byKey(const ValueKey('workspace-footer')), findsOneWidget);
       expect(
-        find.text('\u00a9 ${DateTime.now().year} Afaq. All rights reserved.'),
+        find.text(
+          '\u00a9 ${DateTime.now().year} Ninja Society. All rights reserved.',
+        ),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

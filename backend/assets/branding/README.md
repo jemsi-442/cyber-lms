@@ -1,14 +1,5 @@
-# Afaq report logo
+# Report logo asset
 
-`afaq-logo.png` is a high-resolution PDF embedding derivative of the user's
-canonical `frontend/assets/3.svg`. Do not redraw or replace the logo.
+`ninja-society-logo.png` is a raster conversion of the approved Ninja Society logo asset in `frontend/assets/Ninja Society (NS) logo.webp`. It is used by PDFKit, which does not natively embed WebP or SVG. Do not redraw or replace the approved source logo.
 
-Regenerate from the repository root with:
-
-```sh
-rsvg-convert -w 1200 -h 1200 frontend/assets/3.svg -o /tmp/afaq-logo-full.png
-convert /tmp/afaq-logo-full.png -trim +repage backend/assets/branding/afaq-logo.png
-```
-
-Deploy `backend/assets` alongside the compiled backend. PDFKit uses this raster
-derivative because it does not natively embed SVG. The original SVG is retained.
+Deploy `backend/assets` alongside the compiled backend.

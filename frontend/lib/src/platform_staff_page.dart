@@ -554,7 +554,7 @@ class _PlatformStaffPageState extends State<PlatformStaffPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text(
-              'AFAQ / INSTITUTION WORKSPACE',
+              'NINJA SOCIETY / COLLEGE WORKSPACE',
               style: TextStyle(
                 color: AfaqDesign.gold,
                 fontWeight: FontWeight.bold,

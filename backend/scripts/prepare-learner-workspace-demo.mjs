@@ -18,13 +18,13 @@ try {
     const course = await tx.course.create({ data: {
       orgId: org.id, subjectId: subject.id, slug,
       title: 'Digital learning essentials (Demo)',
-      summary: 'Practise video lessons, audio and learning resources in your Afaq workspace.',
+      summary: 'Practise video lessons, audio and learning resources in your CYBER LMS workspace.',
       description: 'Synthetic demonstration only. This is not assessed or approved religious teaching content.',
       programCategory: 'COURSE_STUDENT', level: 'Getting started',
       createdByUserId: admin.id, publishedByUserId: admin.id,
       publicationStatus: 'PUBLISHED', publishedAt: new Date(), visibility: 'FREE',
     } });
-    const module = await tx.courseModule.create({ data: { orgId: org.id, courseId: course.id, title: 'Learning with Afaq', position: 1 } });
+    const module = await tx.courseModule.create({ data: { orgId: org.id, courseId: course.id, title: 'Learning with CYBER LMS', position: 1 } });
     const titles = ['Explore your learning workspace', 'Work with lesson resources', 'Review your learning'];
     for (const [index, title] of titles.entries()) {
       const lesson = await tx.courseLesson.create({ data: {

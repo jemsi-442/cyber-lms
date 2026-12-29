@@ -1,11 +1,11 @@
 {
-    "name": "Afaq",
-    "short_name": "MIF",
+    "name": "CYBER LMS — Ninja Society",
+    "short_name": "CYBER LMS",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "CyberSecurity Learning Management System by Ninja Society.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
