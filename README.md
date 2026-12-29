@@ -1,5 +1,13 @@
 # CYBER LMS — CyberSecurity Learning Management System
 
+<p align="center"><img src="frontend/assets/Ninja%20Society%20%28NS%29%20logo.webp" alt="Ninja Society official logo" width="280"></p>
+
+**Ninja Society presents CYBER LMS — CyberSecurity Learning Management System.**
+
+Organization: **Ninja Society**  
+Product: **CYBER LMS**  
+Official website: [ninjasociety.site](https://ninjasociety.site)
+
 CYBER LMS is intended to become a cybersecurity learning platform for colleges, with a multi-college SaaS operating model. This repository is an early product transition built on an AFAQ school and learning system codebase. Its current database, API and interface still contain school and madrasa concepts. Cybersecurity-specific courses, labs and practice environments are product goals; they are not represented as completed features here.
 
 ## Product vision
