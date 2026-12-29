@@ -1,0 +1,1763 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  SUSPENDED
+  TRIAL
+  PENDING_ACTIVATION
+}
+
+enum UserRole {
+  ADMIN
+  ACCOUNTANT
+  TEACHER
+  PARENT
+  LEARNER
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+// Platform identities never belong to a school's UserRole hierarchy.
+enum PlatformRole {
+  SUPER_ADMIN
+  IT_SECURITY
+}
+
+enum TenantApplicationStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+}
+
+model PlatformAccount {
+  institutionalReports InstitutionalReport[]
+  id           String     @id @default(cuid()) @db.VarChar(30)
+  email        String     @unique @db.VarChar(150)
+  fullName     String     @map("full_name") @db.VarChar(150)
+  passwordHash String     @map("password_hash") @db.VarChar(255)
+  mfaSecretEncrypted String? @map("mfa_secret_encrypted") @db.VarChar(255)
+  lastMfaStep BigInt @default(-1) @map("last_mfa_step")
+  role         PlatformRole
+  status       UserStatus @default(DISABLED)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  applications TenantApplication[] @relation("ApplicationRequester")
+  decisions    TenantApplication[] @relation("ApplicationReviewer")
+  auditEvents  PlatformAuditEvent[]
+  sessions     PlatformSession[]
+  schoolAdminInvitations SchoolAdminInvitation[]
+
+  @@map("platform_accounts")
+}
+
+model InstitutionalReport {
+  id String @id @default(cuid()) @db.VarChar(30)
+  createdById String @db.VarChar(30)
+  requestId String @db.VarChar(36)
+  month String @db.Char(7)
+  snapshot Json
+  createdAt DateTime @default(now())
+  createdBy PlatformAccount @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  @@unique([createdById, requestId])
+  @@index([createdAt])
+  @@map("institutional_reports")
+}
+
+model PlatformSession {
+  ipAddress     String?      @map("ip_address") @db.VarChar(64)
+  id            String       @id @default(uuid()) @db.VarChar(36)
+  accountId     String       @map("account_id") @db.VarChar(30)
+  role          PlatformRole
+  mfaVerifiedAt DateTime?    @map("mfa_verified_at")
+  expiresAt     DateTime     @map("expires_at")
+  revokedAt     DateTime?    @map("revoked_at")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  account PlatformAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([accountId, revokedAt, expiresAt])
+  @@map("platform_sessions")
+}
+
+// Approval is not activation. IT provisioning links an inactive school separately.
+model MadrasaCodeSequence {
+  id BigInt @id @default(autoincrement())
+  @@map("madrasa_code_sequence")
+}
+
+model TenantApplication {
+  governmentRegistrationNumber String? @map("government_registration_number") @db.VarChar(100)
+  location Json?
+  id                String                  @id @default(cuid()) @db.VarChar(30)
+  schoolName        String                  @map("school_name") @db.VarChar(150)
+  requestedCode     String                  @unique @map("requested_code") @db.VarChar(50)
+  adminEmail        String                  @map("admin_email") @db.VarChar(150)
+  status            TenantApplicationStatus @default(REQUESTED)
+  requestedById     String                  @map("requested_by_id") @db.VarChar(30)
+  reviewedById      String?                 @map("reviewed_by_id") @db.VarChar(30)
+  decisionReason    String?                 @map("decision_reason") @db.VarChar(500)
+  reviewedAt        DateTime?               @map("reviewed_at")
+  createdAt         DateTime                @default(now()) @map("created_at")
+  updatedAt         DateTime                @updatedAt @map("updated_at")
+  organizationId    BigInt?                 @unique @map("organization_id")
+  provisionedAt     DateTime?               @map("provisioned_at")
+  organization      Organization?           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  adminInvitation   SchoolAdminInvitation?
+
+  requestedBy PlatformAccount @relation("ApplicationRequester", fields: [requestedById], references: [id], onDelete: Restrict)
+  reviewedBy  PlatformAccount? @relation("ApplicationReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([requestedById])
+  @@index([reviewedById])
+  @@map("tenant_applications")
+}
+
+// Separate from tenant audit logs; never stores school content or credentials.
+enum CurriculumStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  PUBLISHED
+}
+
+model CurriculumVersion {
+  id String @id @default(cuid()) @db.VarChar(30)
+  subject String @db.VarChar(120)
+  level String @default("") @db.VarChar(80)
+  topics CurriculumTopic[]
+  lessons CurriculumLesson[]
+  version String @db.VarChar(30)
+  description String @db.VarChar(500)
+  objectives Json
+  status CurriculumStatus @default(DRAFT)
+  createdBy String @db.VarChar(30)
+  reviewedBy String? @db.VarChar(30)
+  publishedAt DateTime?
+  reviews CurriculumReview[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  assignments CurriculumAssignment[]
+  @@unique([subject, level, version])
+  @@map("curriculum_versions")
+}
+
+model CurriculumTopic {
+  id String @id @default(cuid()) @db.VarChar(30)
+  versionId String @db.VarChar(30)
+  title String @db.VarChar(150)
+  position Int
+  version CurriculumVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  objectives CurriculumObjective[]
+  @@index([versionId, position])
+  @@map("curriculum_topics")
+}
+
+model CurriculumObjective {
+  id String @id @default(cuid()) @db.VarChar(30)
+  topicId String @db.VarChar(30)
+  code String @db.VarChar(40)
+  description String @db.VarChar(1000)
+  assessmentMethod String @db.VarChar(30)
+  criteria String @db.VarChar(1000)
+  topic CurriculumTopic @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  lessons CurriculumLessonObjective[]
+  @@unique([topicId, code])
+  @@map("curriculum_objectives")
+}
+
+model CurriculumLesson {
+  deliveries CurriculumLessonDelivery[]
+  id String @id @default(cuid()) @db.VarChar(30)
+  versionId String @db.VarChar(30)
+  title String @db.VarChar(150)
+  position Int
+  durationMinutes Int
+  activities String @db.Text
+  version CurriculumVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  objectives CurriculumLessonObjective[]
+  @@index([versionId, position])
+  @@map("curriculum_lessons")
+}
+
+model CurriculumLessonObjective {
+  lessonId String @db.VarChar(30)
+  objectiveId String @db.VarChar(30)
+  lesson CurriculumLesson @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  objective CurriculumObjective @relation(fields: [objectiveId], references: [id], onDelete: Restrict)
+  @@id([lessonId, objectiveId])
+  @@map("curriculum_lesson_objectives")
+}
+
+model CurriculumAssignment {
+  deliveries CurriculumLessonDelivery[]
+  adoptions ClassCurriculum[]
+  adoptionHistory ClassCurriculumHistory[]
+  id String @id @default(cuid()) @db.VarChar(30)
+  versionId String @db.VarChar(30)
+  organizationId BigInt
+  subjectId BigInt?
+  assignedBy String @db.VarChar(30)
+  createdAt DateTime @default(now())
+  version CurriculumVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  subject Subject? @relation(fields: [organizationId, subjectId], references: [orgId, id], onDelete: Restrict)
+  @@unique([versionId, organizationId])
+  @@unique([organizationId, id])
+  @@index([organizationId, subjectId])
+  @@map("curriculum_assignments")
+}
+
+model ClassCurriculum {
+  deliveries CurriculumLessonDelivery[]
+  history ClassCurriculumHistory[]
+  id String @id @default(cuid()) @db.VarChar(30)
+  orgId BigInt
+  classId BigInt
+  subjectId BigInt
+  assignmentId String @db.VarChar(30)
+  adoptedBy BigInt
+  createdAt DateTime @default(now())
+  class Class @relation(fields: [orgId, classId], references: [orgId, id], onDelete: Restrict)
+  subject Subject @relation(fields: [orgId, subjectId], references: [orgId, id], onDelete: Restrict)
+  assignment CurriculumAssignment @relation(fields: [orgId, assignmentId], references: [organizationId, id], onDelete: Restrict)
+  @@unique([classId, subjectId])
+  @@unique([orgId, id])
+  @@index([orgId, assignmentId])
+  @@map("class_curricula")
+}
+
+model ClassCurriculumHistory {
+  id String @id @default(cuid()) @db.VarChar(30)
+  classCurriculumId String @db.VarChar(30)
+  orgId BigInt
+  classId BigInt
+  subjectId BigInt
+  previousAssignmentId String @db.VarChar(30)
+  previousAdoptedBy BigInt
+  previousAdoptedAt DateTime
+  replacedBy BigInt
+  replacedAt DateTime @default(now())
+  classCurriculum ClassCurriculum @relation(fields: [classCurriculumId], references: [id], onDelete: Restrict)
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  class Class @relation(fields: [orgId, classId], references: [orgId, id], onDelete: Restrict)
+  subject Subject @relation(fields: [orgId, subjectId], references: [orgId, id], onDelete: Restrict)
+  previousAssignment CurriculumAssignment @relation(fields: [orgId, previousAssignmentId], references: [organizationId, id], onDelete: Restrict)
+  previousActor User @relation("PriorCurriculumAdoptionActor", fields: [previousAdoptedBy], references: [id], onDelete: Restrict)
+  replacingActor User @relation("CurriculumReplacementActor", fields: [replacedBy], references: [id], onDelete: Restrict)
+  @@index([orgId, classId, subjectId, replacedAt])
+  @@index([previousAssignmentId])
+  @@map("class_curriculum_history")
+}
+
+model CurriculumLessonDelivery {
+  id String @id @default(cuid()) @db.VarChar(30)
+  orgId BigInt
+  classCurriculumId String @db.VarChar(30)
+  assignmentId String @db.VarChar(30)
+  lessonId String @db.VarChar(30)
+  teacherId BigInt
+  clientEventId String @db.VarChar(36)
+  taughtAt DateTime @default(now())
+  adoption ClassCurriculum @relation(fields: [orgId, classCurriculumId], references: [orgId, id], onDelete: Restrict)
+  assignment CurriculumAssignment @relation(fields: [orgId, assignmentId], references: [organizationId, id], onDelete: Restrict)
+  lesson CurriculumLesson @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  teacher User @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+  @@unique([orgId, teacherId, clientEventId])
+  @@index([orgId, classCurriculumId, taughtAt])
+  @@map("curriculum_lesson_deliveries")
+}
+
+model CurriculumReview {
+  id String @id @default(cuid()) @db.VarChar(30)
+  versionId String @db.VarChar(30)
+  actorId String @db.VarChar(30)
+  action String @db.VarChar(20)
+  fromStatus CurriculumStatus
+  toStatus CurriculumStatus
+  comment String? @db.Text
+  createdAt DateTime @default(now())
+  version CurriculumVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  @@index([versionId, createdAt])
+  @@map("curriculum_reviews")
+}
+
+model SecurityIncident {
+  id String @id @default(cuid()) @db.VarChar(30)
+  title String @db.VarChar(160)
+  description String @db.Text
+  priority String @db.VarChar(10)
+  status String @default("OPEN") @db.VarChar(20)
+  ownerId String @db.VarChar(30)
+  revision Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  resolvedAt DateTime?
+  entries SecurityIncidentEntry[]
+  @@index([createdAt, id])
+  @@map("security_incidents")
+}
+
+model SecurityIncidentEntry {
+  id String @id @default(cuid()) @db.VarChar(30)
+  incidentId String @db.VarChar(30)
+  actorId String @db.VarChar(30)
+  status String @db.VarChar(20)
+  note String @db.Text
+  createdAt DateTime @default(now())
+  incident SecurityIncident @relation(fields: [incidentId], references: [id], onDelete: Restrict)
+  @@index([incidentId, createdAt])
+  @@map("security_incident_entries")
+}
+
+model PlatformAuditEvent {
+  id            String   @id @default(cuid()) @db.VarChar(30)
+  actorId       String   @map("actor_id") @db.VarChar(30)
+  actorRole     PlatformRole @map("actor_role")
+  action        String   @db.VarChar(100)
+  entityType    String   @map("entity_type") @db.VarChar(100)
+  entityId      String   @map("entity_id") @db.VarChar(100)
+  metadata      Json?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  actor PlatformAccount @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt, id])
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@map("platform_audit_events")
+}
+
+model SchoolAdminInvitation {
+  id             String   @id @default(cuid()) @db.VarChar(30)
+  applicationId  String   @unique @map("application_id") @db.VarChar(30)
+  issuedById     String   @map("issued_by_id") @db.VarChar(30)
+  email          String   @db.VarChar(150)
+  tokenHash      String   @unique @map("token_hash") @db.Char(64)
+  expiresAt      DateTime @map("expires_at")
+  acceptedAt     DateTime? @map("accepted_at")
+  acceptedUserId BigInt?  @unique @map("accepted_user_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  application    TenantApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  issuedBy       PlatformAccount @relation(fields: [issuedById], references: [id], onDelete: Restrict)
+  acceptedUser   User? @relation(fields: [acceptedUserId], references: [id], onDelete: Restrict)
+
+  @@map("school_admin_invitations")
+}
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  GRADUATED
+}
+
+enum StudentProgramCategory {
+  MADRASA_CHILD
+  COURSE_STUDENT
+}
+
+enum SubjectCategory {
+  RELIGIOUS
+  LANGUAGE
+  TECHNICAL
+  BUSINESS
+  GENERAL
+  VOCATIONAL
+}
+
+enum CourseDeliveryMode {
+  SELF_PACED
+  COHORT
+  LIVE_PLUS_LIBRARY
+}
+
+enum ContentVisibility {
+  FREE
+  PAID
+  PREVIEW
+  LOCKED
+  UNLISTED
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MediaAssetType {
+  VIDEO
+  AUDIO
+  PDF
+  TEXT
+  ATTACHMENT
+}
+
+enum StorageProvider {
+  LOCAL
+  S3
+  R2
+  VIMEO
+  YOUTUBE
+  EXTERNAL
+}
+
+enum CourseGrantType {
+  MANUAL
+  PAYMENT
+  SCHOLARSHIP
+  PREVIEW
+}
+
+enum CourseBillingMode {
+  ONE_TIME
+  SUBSCRIPTION
+}
+
+enum CourseAccessRequestStatus {
+  NEW
+  REVIEWING
+  APPROVED
+  REJECTED
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+  WITHDRAWN
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum BillingCycle {
+  ONE_TIME
+  MONTHLY
+  TERMLY
+}
+
+enum InvoiceScope {
+  SCHOOL_FEE
+  COURSE_ACCESS
+}
+
+enum InvoiceStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  VOIDED
+  EXPIRED
+}
+
+enum PaymentProvider {
+  SNIPPE
+  MANUAL
+}
+
+enum PaymentType {
+  MOBILE
+  CARD
+  DYNAMIC_QR
+  MANUAL
+}
+
+enum AnnouncementAudience {
+  ALL
+  PARENTS
+  TEACHERS
+  ACCOUNTANTS
+}
+
+enum PublicInquiryType {
+  GENERAL
+  ADMISSIONS
+  PARENT_SUPPORT
+  FINANCE
+}
+
+enum PublicInquiryStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+enum WebhookProcessingStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
+  FAILED
+}
+
+model Organization {
+  governmentRegistrationNumber String? @map("government_registration_number") @db.VarChar(100)
+  location Json?
+  curriculumAssignments CurriculumAssignment[]
+  classCurriculumHistory ClassCurriculumHistory[]
+  familyApplications FamilyApplication[]
+  id              BigInt              @id @default(autoincrement())
+  name            String              @db.VarChar(150)
+  code            String              @unique @db.VarChar(50)
+  status          OrganizationStatus  @default(ACTIVE)
+  plan            String?             @db.VarChar(50)
+  createdAt       DateTime            @default(now()) @map("created_at")
+  updatedAt       DateTime            @updatedAt @map("updated_at")
+  onboardingApplication TenantApplication?
+  branches        Branch[]
+  users           User[]
+  guardians       Guardian[]
+  students        Student[]
+  classes         Class[]
+  subjects        Subject[]
+  courses         Course[]
+  courseModules   CourseModule[]
+  courseLessons   CourseLesson[]
+  mediaAssets     MediaAsset[]
+  courseAccessGrants CourseAccessGrant[]
+  courseAccessRequests CourseAccessRequest[]
+  lessonProgress  CourseLessonProgress[]
+  enrollments     Enrollment[]
+  attendance      AttendanceRecord[]
+  feeStructures   FeeStructure[]
+  invoices        Invoice[]
+  payments        Payment[]
+  paymentWebhooks PaymentWebhook[]
+  hifdhProgress   HifdhProgress[]
+  announcements   Announcement[]
+  publicInquiries PublicInquiry[]
+  auditLogs       AuditLog[]
+  refreshTokens   RefreshToken[]
+  expenses        Expense[]
+  donors          Donor[]
+  campaigns       FundraisingCampaign[]
+  donationPledges  DonationPledge[]
+  donations       Donation[]
+  events          FoundationEvent[]
+
+  @@map("organizations")
+}
+
+model Branch {
+  familyApplications FamilyApplication[]
+  id            BigInt            @id @default(autoincrement())
+  orgId         BigInt            @map("org_id")
+  name          String            @db.VarChar(150)
+  location      String?           @db.VarChar(255)
+  structuredLocation Json?        @map("structured_location")
+  phone         String?           @db.VarChar(30)
+  isMain        Boolean           @default(false) @map("is_main")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+  organization  Organization      @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  users         User[]
+  students      Student[]
+  classes       Class[]
+  attendance    AttendanceRecord[]
+  feeStructures FeeStructure[]
+  invoices      Invoice[]
+  announcements Announcement[]
+  expenses      Expense[]
+  publicInquiries PublicInquiry[]
+
+  @@index([orgId], map: "idx_branches_org_id")
+  @@unique([orgId, name], map: "uniq_branches_org_name")
+  @@map("branches")
+}
+
+model User {
+  issuedLearnerInvites LearnerActivationInvite[]
+  officeRequests FamilyOfficeRequest[]
+  curriculumDeliveries CurriculumLessonDelivery[]
+  authVersion Int @default(0) @map("auth_version")
+  priorCurriculumAdoptions ClassCurriculumHistory[] @relation("PriorCurriculumAdoptionActor")
+  curriculumReplacements ClassCurriculumHistory[] @relation("CurriculumReplacementActor")
+  familyLoginId         String?            @unique @map("family_login_id") @db.VarChar(50)
+  onboardingInvitation SchoolAdminInvitation?
+  reportingPeriods ReportingPeriod[]
+  studentReports StudentReport[]
+  reportReleases ReportRelease[]
+  assessmentsCreated Assessment[]
+  assessmentReleases AssessmentRelease[]
+  familyParentConversations FamilyConversation[] @relation("FamilyParent")
+  familyTeacherConversations FamilyConversation[] @relation("FamilyTeacher")
+  familyMessages FamilyMessage[]
+  timetableCreated ClassTimetableSlot[]
+  quranSessions QuranSession[]
+  supportCreated StudentSupportNote[] @relation("SupportCreator")
+  supportResolved StudentSupportNote[] @relation("SupportResolver")
+  id                    BigInt             @id @default(autoincrement())
+  orgId                 BigInt             @map("org_id")
+  branchId              BigInt?            @map("branch_id")
+  fullName              String             @map("full_name") @db.VarChar(150)
+  email                 String?            @db.VarChar(150)
+  phone                 String?            @db.VarChar(30)
+  passwordHash          String             @map("password_hash") @db.VarChar(255)
+  role                  UserRole
+  status                UserStatus         @default(ACTIVE)
+  lastLoginAt           DateTime?          @map("last_login_at")
+  createdAt             DateTime           @default(now()) @map("created_at")
+  updatedAt             DateTime           @updatedAt @map("updated_at")
+  organization          Organization       @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  branch                Branch?            @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  guardianProfile       Guardian?
+  learnerProfile        Student?           @relation("LearnerStudent")
+  taughtClasses         Class[]            @relation("ClassTeacher")
+  teachingCourses       Course[]           @relation("CourseInstructor")
+  subjectsCreated       Subject[]          @relation("SubjectCreator")
+  coursesCreated        Course[]           @relation("CourseCreator")
+  coursesPublished      Course[]           @relation("CoursePublisher")
+  courseAccessGranted   CourseAccessGrant[] @relation("CourseAccessGrantedBy")
+  courseAccessReceived  CourseAccessGrant[] @relation("CourseAccessLearner")
+  courseAccessRequests  CourseAccessRequest[] @relation("CourseAccessRequester")
+  courseAccessReviewed  CourseAccessRequest[] @relation("CourseAccessReviewer")
+  coursePurchaseInvoices Invoice[]          @relation("CourseInvoiceLearner")
+  lessonProgress        CourseLessonProgress[]
+  attendanceMarked      AttendanceRecord[] @relation("AttendanceMarkedBy")
+  hifdhAssessments      HifdhProgress[]    @relation("HifdhTeacher")
+  announcementsCreated  Announcement[]
+  auditLogs             AuditLog[]
+  refreshTokens         RefreshToken[]
+  expensesRecorded      Expense[]          @relation("ExpenseRecordedBy")
+
+  donationsRecorded Donation[] @relation("DonationRecorder")
+  donationsVoided Donation[] @relation("DonationVoider")
+  eventsCreated FoundationEvent[]
+
+  @@unique([orgId, id], map: "uniq_users_org_id")
+  @@index([orgId, role], map: "idx_users_org_role")
+  @@unique([orgId, email], map: "uniq_users_org_email")
+  @@unique([orgId, phone], map: "uniq_users_org_phone")
+  @@map("users")
+}
+
+model FamilyRegistrationCounter {
+  regionCode String @map("region_code") @db.VarChar(8)
+  year Int
+  sequence Int
+
+  @@id([regionCode, year])
+  @@map("family_registration_counters")
+}
+
+model FamilyApplication {
+  id String @id @default(uuid()) @db.VarChar(36)
+  orgId BigInt @map("org_id")
+  branchId BigInt @map("branch_id")
+  fullName String @map("full_name") @db.VarChar(150)
+  email String @db.VarChar(150)
+  phone String @db.VarChar(30)
+  childReference String @map("child_reference") @db.VarChar(500)
+  receiptHash String @map("receipt_hash") @db.VarChar(64)
+  passwordHash String? @map("password_hash") @db.VarChar(255)
+  status String @default("PENDING") @db.VarChar(20)
+  userId BigInt? @map("user_id")
+  reviewedBy BigInt? @map("reviewed_by")
+  reviewedAt DateTime? @map("reviewed_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@unique([orgId, email])
+  @@index([orgId, branchId, status])
+  @@map("family_applications")
+}
+
+model Guardian {
+  id             BigInt             @id @default(autoincrement())
+  orgId          BigInt             @map("org_id")
+  userId         BigInt?            @unique @map("user_id")
+  fullName       String             @map("full_name") @db.VarChar(150)
+  phone          String             @db.VarChar(30)
+  email          String?            @db.VarChar(150)
+  relationship   String?            @db.VarChar(50)
+  address        String?            @db.VarChar(255)
+  residenceLocation Json?            @map("residence_location")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+  organization   Organization       @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  user           User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  primaryFor     Student[]          @relation("PrimaryGuardian")
+  studentLinks   StudentGuardian[]
+
+  @@index([orgId, phone], map: "idx_guardians_org_phone")
+  @@map("guardians")
+}
+
+model LearnerActivationInvite {
+  studentId BigInt @id @map("student_id")
+  orgId BigInt @map("org_id")
+  branchId BigInt @map("branch_id")
+  issuedById BigInt @map("issued_by_id")
+  email String @db.VarChar(150)
+  tokenHash String @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime @map("expires_at")
+  student Student @relation(fields: [orgId, studentId], references: [orgId, id], onDelete: Cascade)
+  issuedBy User @relation(fields: [issuedById], references: [id], onDelete: Cascade)
+  @@unique([orgId, studentId])
+  @@map("learner_activation_invites")
+}
+
+model Student {
+  activationInvite LearnerActivationInvite?
+  officeRequests FamilyOfficeRequest[]
+  reports StudentReport[]
+  assessmentResults AssessmentResult[]
+  familyConversations FamilyConversation[]
+  quranSessions QuranSession[]
+  supportNotes StudentSupportNote[]
+  @@unique([orgId, id], map: "uniq_students_org_id")
+  id                BigInt             @id @default(autoincrement())
+  orgId             BigInt             @map("org_id")
+  branchId          BigInt             @map("branch_id")
+  admissionNo       String             @map("admission_no") @db.VarChar(50)
+  residence         Json?
+  fullName          String             @map("full_name") @db.VarChar(150)
+  gender            String?            @db.VarChar(20)
+  programCategory   StudentProgramCategory @default(MADRASA_CHILD) @map("program_category")
+  dob               DateTime?          @db.Date
+  status            StudentStatus      @default(ACTIVE)
+  classId           BigInt?            @map("class_id")
+  learnerUserId     BigInt?            @unique @map("learner_user_id")
+  primaryGuardianId BigInt?            @map("primary_guardian_id")
+  joinedOn          DateTime?          @map("joined_on") @db.Date
+  leftOn            DateTime?          @map("left_on") @db.Date
+  notes             String?            @db.Text
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  organization      Organization       @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  branch            Branch             @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  currentClass      Class?             @relation("CurrentClassStudents", fields: [classId], references: [id], onDelete: SetNull)
+  learnerUser       User?              @relation("LearnerStudent", fields: [learnerUserId], references: [id], onDelete: SetNull)
+  primaryGuardian   Guardian?          @relation("PrimaryGuardian", fields: [primaryGuardianId], references: [id], onDelete: Restrict)
+  guardians         StudentGuardian[]
+  enrollments       Enrollment[]
+  attendance        AttendanceRecord[]
+  invoices          Invoice[]
+  hifdhProgress     HifdhProgress[]
+  courseAccessGrants CourseAccessGrant[]
+  courseAccessRequests CourseAccessRequest[]
+  lessonProgress     CourseLessonProgress[]
+
+  @@unique([orgId, admissionNo], map: "uniq_students_org_admission_no")
+  @@index([orgId, branchId, classId], map: "idx_students_org_branch_class")
+  @@map("students")
+}
+
+model StudentGuardian {
+  id         BigInt    @id @default(autoincrement())
+  orgId      BigInt    @map("org_id")
+  studentId  BigInt    @map("student_id")
+  guardianId BigInt    @map("guardian_id")
+  isPrimary  Boolean   @default(false) @map("is_primary")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  student    Student   @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  guardian   Guardian  @relation(fields: [guardianId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, guardianId], map: "uniq_student_guardian_pair")
+  @@index([orgId, guardianId], map: "idx_student_guardians_org_guardian")
+  @@map("student_guardians")
+}
+
+model Class {
+  curricula ClassCurriculum[]
+  curriculumHistory ClassCurriculumHistory[]
+  studentReports StudentReport[]
+  assessments Assessment[]
+  timetable ClassTimetableSlot[]
+  quranSessions QuranSession[]
+  supportNotes StudentSupportNote[]
+  @@unique([orgId, id], map: "uniq_classes_org_id")
+  id               BigInt         @id @default(autoincrement())
+  orgId            BigInt         @map("org_id")
+  branchId         BigInt         @map("branch_id")
+  name             String         @db.VarChar(100)
+  level            String         @db.VarChar(100)
+  academicYear     String         @map("academic_year") @db.VarChar(20)
+  teacherId        BigInt?        @map("teacher_id")
+  capacity         Int?
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  organization     Organization   @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  branch           Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  teacher          User?          @relation("ClassTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+  currentStudents  Student[]      @relation("CurrentClassStudents")
+  enrollments      Enrollment[]
+  attendance       AttendanceRecord[]
+  feeStructures    FeeStructure[]
+
+  @@index([orgId, branchId, academicYear], map: "idx_classes_org_branch_year")
+  @@map("classes")
+}
+
+model Subject {
+  curricula ClassCurriculum[]
+  curriculumHistory ClassCurriculumHistory[]
+  curriculumAssignments CurriculumAssignment[]
+  assessments Assessment[]
+  @@unique([orgId, id], map: "uniq_subjects_org_id")
+  id           BigInt       @id @default(autoincrement())
+  orgId        BigInt       @map("org_id")
+  code         String       @db.VarChar(30)
+  slug         String?      @db.VarChar(100)
+  name         String       @db.VarChar(100)
+  summary      String?      @db.VarChar(255)
+  category     SubjectCategory @default(GENERAL)
+  isCore       Boolean      @default(true) @map("is_core")
+  isActive     Boolean      @default(true) @map("is_active")
+  createdByUserId BigInt?   @map("created_by_user_id")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  createdBy    User?        @relation("SubjectCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  courses      Course[]
+
+  @@unique([orgId, code], map: "uniq_subjects_org_code")
+  @@unique([orgId, slug], map: "uniq_subjects_org_slug")
+  @@map("subjects")
+}
+
+model Course {
+  id                    BigInt             @id @default(autoincrement())
+  orgId                 BigInt             @map("org_id")
+  subjectId             BigInt             @map("subject_id")
+  slug                  String             @db.VarChar(120)
+  title                 String             @db.VarChar(150)
+  summary               String             @db.VarChar(255)
+  description           String?            @db.Text
+  programCategory       StudentProgramCategory @default(COURSE_STUDENT) @map("program_category")
+  deliveryMode          CourseDeliveryMode @default(SELF_PACED) @map("delivery_mode")
+  level                 String?            @db.VarChar(50)
+  visibility            ContentVisibility  @default(LOCKED)
+  priceAmount           Decimal?           @map("price_amount") @db.Decimal(12, 2)
+  currency              String             @default("TZS") @db.Char(3)
+  billingMode           CourseBillingMode  @default(ONE_TIME) @map("billing_mode")
+  publicationStatus     PublicationStatus  @default(DRAFT) @map("publication_status")
+  isFeatured            Boolean            @default(false) @map("is_featured")
+  isReligious           Boolean            @default(false) @map("is_religious")
+  requiresApprovalBeforePublish Boolean    @default(true) @map("requires_approval_before_publish")
+  primaryInstructorUserId BigInt?          @map("primary_instructor_user_id")
+  createdByUserId       BigInt             @map("created_by_user_id")
+  publishedByUserId     BigInt?            @map("published_by_user_id")
+  publishedAt           DateTime?          @map("published_at")
+  createdAt             DateTime           @default(now()) @map("created_at")
+  updatedAt             DateTime           @updatedAt @map("updated_at")
+  organization          Organization       @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  subject               Subject            @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  primaryInstructor     User?              @relation("CourseInstructor", fields: [primaryInstructorUserId], references: [id], onDelete: SetNull)
+  createdBy             User               @relation("CourseCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  publishedBy           User?              @relation("CoursePublisher", fields: [publishedByUserId], references: [id], onDelete: SetNull)
+  modules               CourseModule[]
+  lessons               CourseLesson[]
+  assets                MediaAsset[]
+  accessGrants          CourseAccessGrant[]
+  accessRequests        CourseAccessRequest[]
+  purchaseInvoices      Invoice[]           @relation("CoursePurchaseInvoices")
+  lessonProgress        CourseLessonProgress[]
+
+  @@unique([orgId, slug], map: "uniq_courses_org_slug")
+  @@index([orgId, subjectId, publicationStatus], map: "idx_courses_org_subject_status")
+  @@index([orgId, primaryInstructorUserId], map: "idx_courses_org_instructor")
+  @@map("courses")
+}
+
+model CourseAccessGrant {
+  id              BigInt          @id @default(autoincrement())
+  orgId           BigInt          @map("org_id")
+  courseId        BigInt          @map("course_id")
+  studentId       BigInt          @map("student_id")
+  learnerUserId   BigInt          @map("learner_user_id")
+  grantType       CourseGrantType @default(MANUAL) @map("grant_type")
+  startsAt        DateTime?       @map("starts_at")
+  endsAt          DateTime?       @map("ends_at")
+  grantedByUserId BigInt          @map("granted_by_user_id")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  organization    Organization    @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  course          Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student         Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  learnerUser     User            @relation("CourseAccessLearner", fields: [learnerUserId], references: [id], onDelete: Cascade)
+  grantedBy       User            @relation("CourseAccessGrantedBy", fields: [grantedByUserId], references: [id], onDelete: Restrict)
+
+  @@unique([courseId, learnerUserId], map: "uniq_course_access_course_learner")
+  @@index([orgId, learnerUserId], map: "idx_course_access_org_learner")
+  @@index([orgId, studentId], map: "idx_course_access_org_student")
+  @@map("course_access_grants")
+}
+
+model CourseAccessRequest {
+  id               BigInt                    @id @default(autoincrement())
+  orgId            BigInt                    @map("org_id")
+  courseId         BigInt                    @map("course_id")
+  studentId        BigInt                    @map("student_id")
+  learnerUserId    BigInt                    @map("learner_user_id")
+  status           CourseAccessRequestStatus @default(NEW)
+  requestMessage   String?                   @map("request_message") @db.VarChar(255)
+  officeNote       String?                   @map("office_note") @db.VarChar(255)
+  reviewedByUserId BigInt?                   @map("reviewed_by_user_id")
+  reviewedAt       DateTime?                 @map("reviewed_at")
+  createdAt        DateTime                  @default(now()) @map("created_at")
+  updatedAt        DateTime                  @updatedAt @map("updated_at")
+  organization     Organization              @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  course           Course                    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student          Student                   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  learnerUser      User                      @relation("CourseAccessRequester", fields: [learnerUserId], references: [id], onDelete: Cascade)
+  reviewedBy       User?                     @relation("CourseAccessReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  courseInvoices   Invoice[]                 @relation("CourseAccessRequestInvoices")
+
+  @@unique([courseId, learnerUserId], map: "uniq_course_access_request_course_learner")
+  @@index([orgId, status, createdAt], map: "idx_course_access_requests_org_status_created")
+  @@index([orgId, studentId], map: "idx_course_access_requests_org_student")
+  @@map("course_access_requests")
+}
+
+model CourseModule {
+  id            BigInt        @id @default(autoincrement())
+  orgId         BigInt        @map("org_id")
+  courseId      BigInt        @map("course_id")
+  title         String        @db.VarChar(150)
+  position      Int
+  summary       String?       @db.VarChar(255)
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+  organization  Organization  @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  course        Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons       CourseLesson[]
+
+  @@unique([courseId, position], map: "uniq_course_modules_course_position")
+  @@index([orgId, courseId], map: "idx_course_modules_org_course")
+  @@map("course_modules")
+}
+
+model CourseLesson {
+  id                BigInt             @id @default(autoincrement())
+  orgId             BigInt             @map("org_id")
+  courseId          BigInt             @map("course_id")
+  moduleId          BigInt             @map("module_id")
+  title             String             @db.VarChar(150)
+  slug              String             @db.VarChar(150)
+  summary           String?            @db.VarChar(255)
+  contentText       String?            @map("content_text") @db.LongText
+  position          Int
+  visibility        ContentVisibility  @default(LOCKED)
+  publicationStatus PublicationStatus  @default(DRAFT) @map("publication_status")
+  estimatedMinutes  Int?               @map("estimated_minutes")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  organization      Organization       @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  course            Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  module            CourseModule       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  assets            MediaAsset[]
+  progressRecords   CourseLessonProgress[]
+
+  @@unique([courseId, slug], map: "uniq_course_lessons_course_slug")
+  @@unique([moduleId, position], map: "uniq_course_lessons_module_position")
+  @@index([orgId, courseId, moduleId], map: "idx_course_lessons_org_course_module")
+  @@map("course_lessons")
+}
+
+model MediaAsset {
+  id               BigInt             @id @default(autoincrement())
+  orgId            BigInt             @map("org_id")
+  courseId         BigInt             @map("course_id")
+  lessonId         BigInt             @map("lesson_id")
+  assetType        MediaAssetType     @map("asset_type")
+  storageProvider  StorageProvider    @default(LOCAL) @map("storage_provider")
+  title            String?            @db.VarChar(150)
+  storageKey       String             @map("storage_key") @db.VarChar(255)
+  mimeType         String?            @map("mime_type") @db.VarChar(120)
+  durationSeconds  Int?               @map("duration_seconds")
+  fileSizeBytes    BigInt?            @map("file_size_bytes")
+  visibility       ContentVisibility  @default(LOCKED)
+  downloadAllowed  Boolean            @default(false) @map("download_allowed")
+  streamingProfile String?            @map("streaming_profile") @db.VarChar(100)
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+  organization     Organization       @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  course           Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson           CourseLesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, courseId, lessonId], map: "idx_media_assets_org_course_lesson")
+  @@index([lessonId, assetType], map: "idx_media_assets_lesson_type")
+  @@map("media_assets")
+}
+
+model CourseLessonProgress {
+  id              BigInt       @id @default(autoincrement())
+  orgId           BigInt       @map("org_id")
+  courseId        BigInt       @map("course_id")
+  lessonId        BigInt       @map("lesson_id")
+  studentId       BigInt       @map("student_id")
+  learnerUserId   BigInt       @map("learner_user_id")
+  watchSeconds    Int          @default(0) @map("watch_seconds")
+  progressPercent Int          @default(0) @map("progress_percent")
+  completedAt     DateTime?    @map("completed_at")
+  lastOpenedAt    DateTime?    @map("last_opened_at")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+  organization    Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  course          Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson          CourseLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  student         Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  learnerUser     User         @relation(fields: [learnerUserId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, learnerUserId], map: "uniq_course_lesson_progress_lesson_learner")
+  @@index([orgId, learnerUserId, courseId], map: "idx_course_lesson_progress_org_learner_course")
+  @@index([orgId, studentId], map: "idx_course_lesson_progress_org_student")
+  @@map("course_lesson_progress")
+}
+
+model Enrollment {
+  id            BigInt           @id @default(autoincrement())
+  orgId         BigInt           @map("org_id")
+  studentId     BigInt           @map("student_id")
+  classId       BigInt           @map("class_id")
+  academicYear  String           @map("academic_year") @db.VarChar(20)
+  status        EnrollmentStatus @default(ACTIVE)
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+  organization  Organization     @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  student       Student          @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  class         Class            @relation(fields: [classId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, classId, academicYear], map: "uniq_enrollment_student_class_year")
+  @@index([orgId, classId, status], map: "idx_enrollments_org_class_status")
+  @@map("enrollments")
+}
+
+model AttendanceRecord {
+  id            BigInt           @id @default(autoincrement())
+  orgId         BigInt           @map("org_id")
+  branchId      BigInt           @map("branch_id")
+  classId       BigInt           @map("class_id")
+  studentId     BigInt           @map("student_id")
+  date          DateTime         @db.Date
+  status        AttendanceStatus
+  reason        String?          @db.VarChar(255)
+  checkInTime   String?          @map("check_in_time") @db.VarChar(5)
+  version       Int              @default(1)
+  markedById    BigInt           @map("marked_by")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+  organization  Organization     @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  branch        Branch           @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  class         Class            @relation(fields: [classId], references: [id], onDelete: Restrict)
+  student       Student          @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  markedBy      User             @relation("AttendanceMarkedBy", fields: [markedById], references: [id], onDelete: Restrict)
+
+  @@unique([orgId, studentId, date], map: "uniq_attendance_org_student_date")
+  @@index([orgId, classId, date], map: "idx_attendance_org_class_date")
+  @@map("attendance_records")
+}
+
+model FeeStructure {
+  id            BigInt       @id @default(autoincrement())
+  orgId         BigInt       @map("org_id")
+  branchId      BigInt?      @map("branch_id")
+  classId       BigInt?      @map("class_id")
+  name          String       @db.VarChar(150)
+  amount        Decimal      @db.Decimal(12, 2)
+  billingCycle  BillingCycle @map("billing_cycle")
+  isActive      Boolean      @default(true) @map("is_active")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  organization  Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  branch        Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  class         Class?       @relation(fields: [classId], references: [id], onDelete: SetNull)
+  invoices      Invoice[]
+
+  @@index([orgId, branchId, classId], map: "idx_fee_structures_org_branch_class")
+  @@map("fee_structures")
+}
+
+model Invoice {
+  id              BigInt        @id @default(autoincrement())
+  orgId           BigInt        @map("org_id")
+  branchId        BigInt        @map("branch_id")
+  studentId       BigInt        @map("student_id")
+  learnerUserId   BigInt?       @map("learner_user_id")
+  courseId        BigInt?       @map("course_id")
+  courseAccessRequestId BigInt? @map("course_access_request_id")
+  feeStructureId  BigInt?       @map("fee_structure_id")
+  invoiceScope    InvoiceScope  @default(SCHOOL_FEE) @map("invoice_scope")
+  invoiceNo       String        @map("invoice_no") @db.VarChar(50)
+  amountDue       Decimal       @map("amount_due") @db.Decimal(12, 2)
+  amountPaid      Decimal       @map("amount_paid") @default(0) @db.Decimal(12, 2)
+  currency        String        @default("TZS") @db.Char(3)
+  dueDate         DateTime      @map("due_date") @db.Date
+  status          InvoiceStatus @default(PENDING)
+  issuedAt        DateTime      @map("issued_at") @default(now())
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  organization    Organization  @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  branch          Branch        @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  student         Student       @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  learnerUser     User?         @relation("CourseInvoiceLearner", fields: [learnerUserId], references: [id], onDelete: SetNull)
+  course          Course?       @relation("CoursePurchaseInvoices", fields: [courseId], references: [id], onDelete: SetNull)
+  courseAccessRequest CourseAccessRequest? @relation("CourseAccessRequestInvoices", fields: [courseAccessRequestId], references: [id], onDelete: SetNull)
+  feeStructure    FeeStructure? @relation(fields: [feeStructureId], references: [id], onDelete: SetNull)
+  payments        Payment[]
+
+  @@unique([orgId, invoiceNo], map: "uniq_invoices_org_invoice_no")
+  @@index([orgId, studentId, status], map: "idx_invoices_org_student_status")
+  @@index([orgId, learnerUserId, invoiceScope], map: "idx_invoices_org_learner_scope")
+  @@index([orgId, courseId, invoiceScope], map: "idx_invoices_org_course_scope")
+  @@index([orgId, courseAccessRequestId], map: "idx_invoices_org_course_request")
+  @@map("invoices")
+}
+
+model Payment {
+  id                 BigInt          @id @default(autoincrement())
+  orgId              BigInt          @map("org_id")
+  invoiceId          BigInt          @map("invoice_id")
+  provider           PaymentProvider
+  reference          String?         @db.VarChar(100)
+  externalReference  String?         @map("external_reference") @db.VarChar(100)
+  providerTxnRef     String?         @map("provider_txn_ref") @db.VarChar(100)
+  requestId          String?         @map("request_id") @db.VarChar(100)
+  amount             Decimal         @db.Decimal(12, 2)
+  currency           String          @default("TZS") @db.Char(3)
+  status             PaymentStatus   @default(PENDING)
+  paymentType        PaymentType     @default(MOBILE) @map("payment_type")
+  channel            String?         @db.VarChar(50)
+  apiVersion         String?         @map("api_version") @db.VarChar(20)
+  expiresAt          DateTime?       @map("expires_at")
+  paidAt             DateTime?       @map("paid_at")
+  rawResponse        Json?           @map("raw_response")
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+  organization       Organization    @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  invoice            Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([orgId, invoiceId, status], map: "idx_payments_org_invoice_status")
+  @@unique([reference], map: "uniq_payments_reference")
+  @@unique([providerTxnRef], map: "uniq_payments_provider_txn_ref")
+  @@map("payments")
+}
+
+model PaymentWebhook {
+  id                BigInt                  @id @default(autoincrement())
+  orgId             BigInt?                 @map("org_id")
+  provider          PaymentProvider
+  eventType         String                  @map("event_type") @db.VarChar(100)
+  eventId           String?                 @map("event_id") @db.VarChar(100)
+  apiVersion        String?                 @map("api_version") @db.VarChar(20)
+  signature         String?                 @db.VarChar(255)
+  webhookTimestamp  BigInt?                 @map("webhook_timestamp")
+  payload           Json
+  rawBody           String                  @map("raw_body") @db.LongText
+  processingStatus  WebhookProcessingStatus @default(RECEIVED) @map("processing_status")
+  receivedAt        DateTime                @default(now()) @map("received_at")
+  processedAt       DateTime?               @map("processed_at")
+  errorMessage      String?                 @map("error_message") @db.Text
+  organization      Organization?           @relation(fields: [orgId], references: [id], onDelete: SetNull)
+
+  @@index([provider, processingStatus], map: "idx_payment_webhooks_provider_status")
+  @@unique([eventId], map: "uniq_payment_webhooks_event_id")
+  @@map("payment_webhooks")
+}
+
+model HifdhProgress {
+  id                BigInt       @id @default(autoincrement())
+  orgId             BigInt       @map("org_id")
+  studentId         BigInt       @map("student_id")
+  teacherId         BigInt       @map("teacher_id")
+  juzNumber         Int          @map("juz_number") @db.TinyInt
+  surahName         String       @map("surah_name") @db.VarChar(100)
+  ayahFrom          Int?         @map("ayah_from")
+  ayahTo            Int?         @map("ayah_to")
+  memorizationScore Decimal      @map("memorization_score") @db.Decimal(5, 2)
+  revisionScore     Decimal?     @map("revision_score") @db.Decimal(5, 2)
+  remarks           String?      @db.Text
+  assessedOn        DateTime     @map("assessed_on") @db.Date
+  createdAt         DateTime     @default(now()) @map("created_at")
+  updatedAt         DateTime     @updatedAt @map("updated_at")
+  organization      Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  student           Student      @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  teacher           User         @relation("HifdhTeacher", fields: [teacherId], references: [id], onDelete: Restrict)
+
+  @@index([orgId, studentId, assessedOn], map: "idx_hifdh_org_student_assessed_on")
+  @@map("hifdh_progress")
+}
+
+model Announcement {
+  id             BigInt               @id @default(autoincrement())
+  orgId          BigInt               @map("org_id")
+  branchId       BigInt?              @map("branch_id")
+  title          String               @db.VarChar(150)
+  message        String               @db.Text
+  audience       AnnouncementAudience
+  publishAt      DateTime             @map("publish_at")
+  expiresAt      DateTime?            @map("expires_at")
+  createdById    BigInt               @map("created_by")
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+  organization   Organization         @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  branch         Branch?              @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  createdBy      User                 @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([orgId, branchId, audience], map: "idx_announcements_org_branch_audience")
+  @@map("announcements")
+}
+
+model PublicInquiry {
+  id               BigInt              @id @default(autoincrement())
+  orgId            BigInt              @map("org_id")
+  branchId         BigInt?             @map("branch_id")
+  inquiryType      PublicInquiryType   @map("inquiry_type")
+  status           PublicInquiryStatus @default(NEW)
+  fullName         String              @map("full_name") @db.VarChar(150)
+  phone            String              @db.VarChar(30)
+  email            String?             @db.VarChar(150)
+  subject          String              @db.VarChar(160)
+  message          String              @db.Text
+  preferredContact String?             @map("preferred_contact") @db.VarChar(30)
+  sourcePage       String              @map("source_page") @db.VarChar(50)
+  resolvedAt       DateTime?           @map("resolved_at")
+  createdAt        DateTime            @default(now()) @map("created_at")
+  updatedAt        DateTime            @updatedAt @map("updated_at")
+  organization     Organization        @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  branch           Branch?             @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  @@index([orgId, inquiryType, status, createdAt], map: "idx_public_inquiries_org_type_status_created_at")
+  @@index([orgId, phone], map: "idx_public_inquiries_org_phone")
+  @@map("public_inquiries")
+}
+
+model AuditLog {
+  id           BigInt       @id @default(autoincrement())
+  orgId        BigInt       @map("org_id")
+  actorUserId  BigInt?      @map("actor_user_id")
+  action       String       @db.VarChar(100)
+  entityType   String       @map("entity_type") @db.VarChar(100)
+  entityId     String       @map("entity_id") @db.VarChar(100)
+  metadata     Json?
+  ipAddress    String?      @map("ip_address") @db.VarChar(64)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  actorUser    User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([orgId, entityType, entityId], map: "idx_audit_logs_org_entity")
+  @@index([orgId, action, createdAt], map: "idx_audit_logs_org_action_created_at")
+  @@map("audit_logs")
+}
+
+model RefreshToken {
+  ipAddress     String?      @map("ip_address") @db.VarChar(64)
+  id            BigInt       @id @default(autoincrement())
+  orgId         BigInt       @map("org_id")
+  userId        BigInt       @map("user_id")
+  tokenHash     String       @map("token_hash") @db.VarChar(255)
+  expiresAt     DateTime     @map("expires_at")
+  revokedAt     DateTime?    @map("revoked_at")
+  replacedById  BigInt?      @map("replaced_by_id")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  organization  Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  user          User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([orgId, userId, expiresAt], map: "idx_refresh_tokens_org_user_expires_at")
+  @@map("refresh_tokens")
+}
+
+model Expense {
+  id            BigInt       @id @default(autoincrement())
+  orgId         BigInt       @map("org_id")
+  branchId      BigInt?      @map("branch_id")
+  title         String       @db.VarChar(150)
+  description   String?      @db.Text
+  amount        Decimal      @db.Decimal(12, 2)
+  currency      String       @default("TZS") @db.Char(3)
+  expenseDate   DateTime     @map("expense_date") @db.Date
+  recordedById  BigInt?      @map("recorded_by_id")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  organization  Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  branch        Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  recordedBy    User?        @relation("ExpenseRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([orgId, branchId, expenseDate], map: "idx_expenses_org_branch_expense_date")
+  @@map("expenses")
+}
+
+enum FundraisingStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum DonationStatus {
+  RECEIVED
+  VOIDED
+}
+
+enum DonationMethod {
+  CASH
+  BANK
+  MOBILE_MONEY
+}
+
+model Donor {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  fullName String @map("full_name") @db.VarChar(150)
+  email String? @db.VarChar(150)
+  phone String? @db.VarChar(30)
+  smsOptIn Boolean @default(false) @map("sms_opt_in")
+  smsConsentNote String? @map("sms_consent_note") @db.VarChar(500)
+  smsConsentBy String? @map("sms_consent_by") @db.VarChar(30)
+  smsConsentAt DateTime? @map("sms_consent_at")
+  messages DonorMessageRecipient[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  donations Donation[]
+  pledges DonationPledge[]
+
+  @@unique([orgId, id], map: "uniq_donors_org_id")
+  @@index([orgId, fullName], map: "idx_donors_org_name")
+  @@map("donors")
+}
+
+model FundraisingCampaign {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  title String @db.VarChar(150)
+  description String? @db.VarChar(1000)
+  goalAmount Decimal @map("goal_amount") @db.Decimal(12, 2)
+  currency String @default("TZS") @db.Char(3)
+  status FundraisingStatus @default(ACTIVE)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  donations Donation[]
+  pledges DonationPledge[]
+
+  @@unique([orgId, id], map: "uniq_campaigns_org_id")
+  @@index([orgId, status], map: "idx_campaigns_org_status")
+  @@map("fundraising_campaigns")
+}
+
+model DonationPledge {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  donorId BigInt @map("donor_id")
+  campaignId BigInt @map("campaign_id")
+  amount Decimal @db.Decimal(12, 2)
+  currency String @default("TZS") @db.Char(3)
+  dueOn DateTime @map("due_on") @db.Date
+  createdAt DateTime @default(now()) @map("created_at")
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  donor Donor @relation(fields: [orgId, donorId], references: [orgId, id], onDelete: Restrict)
+  campaign FundraisingCampaign @relation(fields: [orgId, campaignId], references: [orgId, id], onDelete: Restrict)
+  donations Donation[]
+
+  @@unique([orgId, id], map: "uniq_pledges_org_id")
+  @@index([orgId, dueOn], map: "idx_pledges_org_due")
+  @@map("donation_pledges")
+}
+
+model Donation {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  donorId BigInt @map("donor_id")
+  campaignId BigInt @map("campaign_id")
+  pledgeId BigInt? @map("pledge_id")
+  amount Decimal @db.Decimal(12, 2)
+  currency String @default("TZS") @db.Char(3)
+  method DonationMethod
+  reference String? @db.VarChar(100)
+  receivedAt DateTime @map("received_at")
+  status DonationStatus @default(RECEIVED)
+  recordedById BigInt @map("recorded_by_id")
+  idempotencyKey String @map("idempotency_key") @db.VarChar(100)
+  inputHash String @map("input_hash") @db.Char(64)
+  voidedAt DateTime? @map("voided_at")
+  voidedById BigInt? @map("voided_by_id")
+  voidReason String? @map("void_reason") @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+  sms DonationSms?
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  donor Donor @relation(fields: [orgId, donorId], references: [orgId, id], onDelete: Restrict)
+  campaign FundraisingCampaign @relation(fields: [orgId, campaignId], references: [orgId, id], onDelete: Restrict)
+  pledge DonationPledge? @relation(fields: [orgId, pledgeId], references: [orgId, id], onDelete: Restrict)
+  recordedBy User @relation("DonationRecorder", fields: [orgId, recordedById], references: [orgId, id], onDelete: Restrict)
+  voidedBy User? @relation("DonationVoider", fields: [orgId, voidedById], references: [orgId, id], onDelete: Restrict)
+
+  @@unique([orgId, idempotencyKey], map: "uniq_donations_org_request")
+  @@index([orgId, status, receivedAt], map: "idx_donations_org_status_received")
+  @@map("donations")
+}
+
+// One durable receipt notification per donation, not per HTTP submission.
+model DonationSms {
+  id BigInt @id @default(autoincrement())
+  donationId BigInt @unique @map("donation_id")
+  status String @default("PENDING") @db.VarChar(20)
+  batchId String? @map("batch_id") @db.VarChar(150)
+  reason String? @db.VarChar(50)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  donation Donation @relation(fields: [donationId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@map("donation_sms")
+}
+
+model DonorMessage {
+  id String @id @default(cuid()) @db.VarChar(30)
+  creatorId String @map("creator_id") @db.VarChar(30)
+  senderName String @map("sender_name") @db.VarChar(150)
+  body String @db.Text
+  status String @default("DRAFT") @db.VarChar(20)
+  revision Int @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  queuedAt DateTime? @map("queued_at")
+  recipients DonorMessageRecipient[]
+  @@index([creatorId, status, createdAt])
+  @@map("donor_messages")
+}
+
+model DonorMessageRecipient {
+  id BigInt @id @default(autoincrement())
+  messageId String @map("message_id") @db.VarChar(30)
+  donorId BigInt @map("donor_id")
+  donorName String @map("donor_name") @db.VarChar(150)
+  madrasaName String @map("madrasa_name") @db.VarChar(150)
+  phone String @db.VarChar(30)
+  status String @default("DRAFT") @db.VarChar(20)
+  batchId String? @map("batch_id") @db.VarChar(150)
+  reason String? @db.VarChar(50)
+  updatedAt DateTime @updatedAt @map("updated_at")
+  message DonorMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  donor Donor @relation(fields: [donorId], references: [id], onDelete: Restrict)
+  @@unique([messageId, donorId])
+  @@index([status, id])
+  @@map("donor_message_recipients")
+}
+
+model FoundationEvent {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  title String @db.VarChar(150)
+  location String @db.VarChar(200)
+  startsAt DateTime @map("starts_at")
+  endsAt DateTime @map("ends_at")
+  cancelledAt DateTime? @map("cancelled_at")
+  createdById BigInt @map("created_by_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  createdBy User @relation(fields: [orgId, createdById], references: [orgId, id], onDelete: Restrict)
+
+  @@index([orgId, cancelledAt, startsAt], map: "idx_events_org_upcoming")
+  @@map("foundation_events")
+}
+
+enum QuranActivity {
+  READING
+  MEMORIZATION
+  REVISION
+  TAJWEED
+}
+
+enum LearningObservation {
+  INDEPENDENT
+  WITH_SUPPORT
+  NEEDS_PRACTICE
+}
+
+model ClassTimetableSlot {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  classId BigInt @map("class_id")
+  weekday Int
+  startsAt String @map("starts_at") @db.Char(5)
+  endsAt String @map("ends_at") @db.Char(5)
+  validFrom DateTime @map("valid_from") @db.Date
+  validUntil DateTime @map("valid_until") @db.Date
+  subject String @db.VarChar(100)
+  focus String? @db.VarChar(255)
+  room String? @db.VarChar(100)
+  cancelledAt DateTime? @map("cancelled_at")
+  createdById BigInt @map("created_by_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  quranSessions QuranSession[]
+  @@unique([orgId, id], map: "uniq_timetable_org_id")
+  schoolClass Class @relation(fields: [orgId, classId], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy User @relation(fields: [orgId, createdById], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  @@index([orgId, classId, cancelledAt, weekday], map: "idx_timetable_class_day")
+  @@map("class_timetable_slots")
+}
+
+model QuranSession {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  classId BigInt @map("class_id")
+  studentId BigInt @map("student_id")
+  teacherId BigInt @map("teacher_id")
+  clientId String @map("client_id") @db.Char(36)
+  requestHash String @map("request_hash") @db.Char(64)
+  surahId Int @map("surah_id")
+  ayahFrom Int @map("ayah_from")
+  ayahTo Int @map("ayah_to")
+  activity QuranActivity
+  observation LearningObservation
+  note String? @db.VarChar(1000)
+  learnedOn DateTime @map("learned_on") @db.Date
+  timetableSlotId BigInt? @map("timetable_slot_id")
+  timetableSlot ClassTimetableSlot? @relation(fields: [orgId, timetableSlotId], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict, map: "fk_quran_timetable_period")
+  @@index([orgId, timetableSlotId, learnedOn], map: "idx_quran_period")
+  createdAt DateTime @default(now()) @map("created_at")
+  voidedAt DateTime? @map("voided_at")
+  voidReason String? @map("void_reason") @db.VarChar(255)
+  schoolClass Class @relation(fields: [orgId, classId], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  student Student @relation(fields: [orgId, studentId], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  teacher User @relation(fields: [orgId, teacherId], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  @@unique([orgId, teacherId, clientId], map: "uniq_quran_request")
+  @@index([orgId, studentId, surahId, learnedOn], map: "idx_quran_student_surah")
+  @@index([orgId, classId, createdAt], map: "idx_quran_class_created")
+  @@map("quran_sessions")
+}
+
+model StudentSupportNote {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  studentId BigInt @map("student_id")
+  classId BigInt @map("class_id")
+  createdById BigInt @map("created_by_id")
+  clientId String @map("client_id") @db.Char(36)
+  note String @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+  resolvedAt DateTime? @map("resolved_at")
+  resolvedById BigInt? @map("resolved_by_id")
+  schoolClass Class @relation(fields: [orgId, classId], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  student Student @relation(fields: [orgId, studentId], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy User @relation("SupportCreator", fields: [orgId, createdById], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  resolvedBy User? @relation("SupportResolver", fields: [orgId, resolvedById], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  @@unique([orgId, createdById, clientId], map: "uniq_support_request")
+  @@index([orgId, studentId, resolvedAt], map: "idx_support_student")
+  @@map("student_support_notes")
+}
+
+model FamilyOfficeRequest {
+  replyRead Boolean? @map("reply_read")
+  officeReply String? @map("office_reply") @db.VarChar(1200)
+  nextStep String? @map("next_step") @db.VarChar(500)
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  parentId BigInt @map("parent_id")
+  studentId BigInt? @map("student_id")
+  branchId BigInt? @map("branch_id")
+  clientId String @map("client_id") @db.Char(36)
+  reason String @db.VarChar(24)
+  body String @db.VarChar(1200)
+  status String @default("RECEIVED") @db.VarChar(16)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  parent User @relation(fields: [orgId, parentId], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  student Student? @relation(fields: [orgId, studentId], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  @@unique([orgId, parentId, clientId], map: "uniq_office_request_client")
+  @@index([orgId, branchId, id], map: "idx_office_request_queue")
+  @@map("family_office_requests")
+}
+
+model FamilyConversation {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  studentId BigInt @map("student_id")
+  parentId BigInt @map("parent_id")
+  teacherId BigInt @map("teacher_id")
+  parentReadThrough BigInt @default(0) @map("parent_read_through")
+  teacherReadThrough BigInt @default(0) @map("teacher_read_through")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @map("updated_at")
+  student Student @relation(fields: [orgId, studentId], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  parent User @relation("FamilyParent", fields: [orgId, parentId], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  teacher User @relation("FamilyTeacher", fields: [orgId, teacherId], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  messages FamilyMessage[]
+  @@unique([orgId, id], map: "uniq_family_conversation_org_id")
+  @@unique([orgId, studentId, parentId, teacherId], map: "uniq_family_conversation_members")
+  @@index([orgId, parentId, updatedAt], map: "idx_family_parent_inbox")
+  @@index([orgId, teacherId, updatedAt], map: "idx_family_teacher_inbox")
+  @@map("family_conversations")
+}
+
+model FamilyMessage {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  conversationId BigInt @map("conversation_id")
+  senderId BigInt @map("sender_id")
+  clientId String @map("client_id") @db.Char(36)
+  body String @db.VarChar(2000)
+  createdAt DateTime @default(now()) @map("created_at")
+  conversation FamilyConversation @relation(fields: [orgId, conversationId], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  sender User @relation(fields: [orgId, senderId], references: [orgId, id], onDelete: Restrict, onUpdate: Restrict)
+  @@unique([orgId, senderId, clientId], map: "uniq_family_message_request")
+  @@index([orgId, conversationId, id], map: "idx_family_message_history")
+  @@map("family_messages")
+}
+
+
+enum AssessmentStatus {
+  DRAFT
+  SUBMITTED
+  PUBLISHED
+}
+model Assessment {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  classId BigInt @map("class_id")
+  subjectId BigInt @map("subject_id")
+  createdById BigInt @map("created_by_id")
+  clientId String @map("client_id") @db.Char(36)
+  title String @db.VarChar(150)
+  assessedOn DateTime @map("assessed_on") @db.Date
+  maxScore Int @map("max_score")
+  status AssessmentStatus @default(DRAFT)
+  revision Int @default(1)
+  reviewNote String? @map("review_note") @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  class Class @relation(fields: [orgId, classId], references: [orgId, id], onDelete: Restrict)
+  subject Subject @relation(fields: [orgId, subjectId], references: [orgId, id], onDelete: Restrict)
+  createdBy User @relation(fields: [orgId, createdById], references: [orgId, id], onDelete: Restrict)
+  results AssessmentResult[]
+  releases AssessmentRelease[]
+  @@unique([orgId, id])
+  @@unique([orgId, createdById, clientId])
+  @@index([orgId, classId, assessedOn])
+  @@index([orgId, status, assessedOn])
+  @@map("assessments")
+}
+model AssessmentResult {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  assessmentId BigInt @map("assessment_id")
+  studentId BigInt @map("student_id")
+  score Int?
+  feedback String @default("") @db.VarChar(500)
+  assessment Assessment @relation(fields: [orgId, assessmentId], references: [orgId, id], onDelete: Restrict)
+  student Student @relation(fields: [orgId, studentId], references: [orgId, id], onDelete: Restrict)
+  @@unique([assessmentId, studentId])
+  @@index([orgId, studentId])
+  @@map("assessment_results")
+}
+model AssessmentRelease {
+  reportSources ReportAssessmentSource[]
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  assessmentId BigInt @map("assessment_id")
+  revision Int
+  publishedById BigInt @map("published_by_id")
+  snapshot Json
+  createdAt DateTime @default(now()) @map("created_at")
+  retractedAt DateTime? @map("retracted_at")
+  retractionReason String? @map("retraction_reason") @db.VarChar(500)
+  assessment Assessment @relation(fields: [orgId, assessmentId], references: [orgId, id], onDelete: Restrict)
+  publishedBy User @relation(fields: [orgId, publishedById], references: [orgId, id], onDelete: Restrict)
+  @@unique([assessmentId, revision])
+  @@unique([orgId, id])
+  @@index([orgId, assessmentId])
+  @@map("assessment_releases")
+}
+
+enum ReportStatus {
+  DRAFT
+  SUBMITTED
+  PUBLISHED
+}
+
+model ReportingPeriod {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  createdById BigInt @map("created_by_id")
+  clientId String @map("client_id") @db.Char(36)
+  name String @db.VarChar(150)
+  startsOn DateTime @map("starts_on") @db.Date
+  endsOn DateTime @map("ends_on") @db.Date
+  createdAt DateTime @default(now()) @map("created_at")
+  createdBy User @relation(fields: [orgId, createdById], references: [orgId, id], onDelete: Restrict)
+  reports StudentReport[]
+  @@unique([orgId, id])
+  @@unique([orgId, clientId])
+  @@index([orgId, startsOn])
+  @@map("reporting_periods")
+}
+
+model StudentReport {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  periodId BigInt @map("period_id")
+  classId BigInt @map("class_id")
+  studentId BigInt @map("student_id")
+  preparedById BigInt @map("prepared_by_id")
+  feedback String @default("") @db.VarChar(2000)
+  status ReportStatus @default(DRAFT)
+  revision Int @default(1)
+  draft Json
+  reviewNote String? @map("review_note") @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  period ReportingPeriod @relation(fields: [orgId, periodId], references: [orgId, id], onDelete: Restrict)
+  class Class @relation(fields: [orgId, classId], references: [orgId, id], onDelete: Restrict)
+  student Student @relation(fields: [orgId, studentId], references: [orgId, id], onDelete: Restrict)
+  preparedBy User @relation(fields: [orgId, preparedById], references: [orgId, id], onDelete: Restrict)
+  releases ReportRelease[]
+  @@unique([orgId, id])
+  @@unique([periodId, studentId])
+  @@index([orgId, classId, status])
+  @@map("student_reports")
+}
+
+model ReportRelease {
+  id BigInt @id @default(autoincrement())
+  orgId BigInt @map("org_id")
+  reportId BigInt @map("report_id")
+  revision Int
+  publishedById BigInt @map("published_by_id")
+  snapshot Json
+  createdAt DateTime @default(now()) @map("created_at")
+  retractedAt DateTime? @map("retracted_at")
+  retractionReason String? @map("retraction_reason") @db.VarChar(500)
+  report StudentReport @relation(fields: [orgId, reportId], references: [orgId, id], onDelete: Restrict)
+  publishedBy User @relation(fields: [orgId, publishedById], references: [orgId, id], onDelete: Restrict)
+  sources ReportAssessmentSource[]
+  @@unique([orgId, id])
+  @@unique([reportId, revision])
+  @@index([orgId, reportId])
+  @@map("report_releases")
+}
+
+model ReportAssessmentSource {
+  orgId BigInt @map("org_id")
+  reportReleaseId BigInt @map("report_release_id")
+  assessmentReleaseId BigInt @map("assessment_release_id")
+  reportRelease ReportRelease @relation(fields: [orgId, reportReleaseId], references: [orgId, id], onDelete: Restrict)
+  assessmentRelease AssessmentRelease @relation(fields: [orgId, assessmentReleaseId], references: [orgId, id], onDelete: Restrict)
+  @@id([reportReleaseId, assessmentReleaseId])
+  @@map("report_assessment_sources")
+}

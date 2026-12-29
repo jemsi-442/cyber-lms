@@ -1,0 +1,54 @@
+name: mif_app
+description: Afaq cross platform client
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.10.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.5.0
+  file_selector: ^1.1.0
+  web: ^1.1.1
+  cupertino_icons: ^1.0.8
+  font_awesome_flutter: ^11.0.0
+  url_launcher: ^6.3.2
+  pdfrx: 2.2.24
+  video_player: 2.10.0
+  webview_flutter: 4.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  video_player_platform_interface: ^6.9.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/home/
+    - assets/mif-logo.png
+    - assets/learning-hero.png
+    - assets/media-preview/
+  fonts:
+    - family: Lato
+      fonts:
+        - asset: assets/fonts/Lato-Regular.ttf
+        - asset: assets/fonts/Lato-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Lato-Semibold.ttf
+          weight: 600
+        - asset: assets/fonts/Lato-Bold.ttf
+          weight: 700
+    - family: NotoSansDisplay
+      fonts:
+        - asset: assets/fonts/NotoSansDisplay-Regular.ttf
+        - asset: assets/fonts/NotoSansDisplay-Bold.ttf
+          weight: 700
+    - family: NotoSerifDisplay
+      fonts:
+        - asset: assets/fonts/NotoSerifDisplay-Regular.ttf
+        - asset: assets/fonts/NotoSerifDisplay-Bold.ttf
+          weight: 700
